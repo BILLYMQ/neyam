@@ -17,6 +17,8 @@ export default async function AdminDashboardPage() {
     { count: workersCount },
     { count: clientsCount },
     { count: pendingDocumentsCount },
+    { count: pendingRequestsCount },
+    { count: activeMissionsCount },
     { data: recentLogs },
   ] = await Promise.all([
     supabase
@@ -34,6 +36,14 @@ export default async function AdminDashboardPage() {
       .select("id", { count: "exact", head: true })
       .eq("status", "pending"),
     supabase
+      .from("service_requests")
+      .select("id", { count: "exact", head: true })
+      .in("status", ["submitted", "reviewing"]),
+    supabase
+      .from("missions")
+      .select("id", { count: "exact", head: true })
+      .in("status", ["assigned", "accepted", "on_the_way", "arrived", "working"]),
+    supabase
       .from("audit_logs")
       .select("*")
       .order("created_at", { ascending: false })
@@ -41,6 +51,8 @@ export default async function AdminDashboardPage() {
   ]);
 
   const stats = [
+    { label: "Demandes à traiter", value: pendingRequestsCount ?? 0, href: "/admin/demandes" },
+    { label: "Missions actives", value: activeMissionsCount ?? 0, href: "/admin/missions" },
     { label: "Candidatures en attente", value: pendingCount ?? 0, href: "/admin/candidatures" },
     { label: "Travailleurs vérifiés", value: verifiedCount ?? 0, href: "/admin/travailleurs" },
     { label: "Documents en attente", value: pendingDocumentsCount ?? 0, href: "/admin/documents" },
@@ -57,7 +69,7 @@ export default async function AdminDashboardPage() {
         <p className="mt-1 text-sm text-slate-500">Vue d&apos;ensemble de la plateforme NEYA.</p>
       </div>
 
-      <div className="grid grid-cols-2 gap-4 lg:grid-cols-5">
+      <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
         {stats.map((stat) => (
           <Link key={stat.label} href={stat.href}>
             <Card className="h-full transition-shadow hover:shadow-md">

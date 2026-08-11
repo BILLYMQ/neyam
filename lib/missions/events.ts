@@ -1,0 +1,14 @@
+const EVENT_LABELS: Record<string, string> = {
+  worker_assigned: "Professionnel recherché et proposé",
+  worker_accepted: "Professionnel affecté",
+  worker_declined: "Professionnel indisponible — nouvelle recherche en cours",
+  status_on_the_way: "Le professionnel est en route",
+  status_arrived: "Le professionnel est arrivé",
+  status_working: "Mission commencée",
+  status_completed: "Mission terminée",
+  mission_cancelled: "Mission annulée",
+};
+
+export function eventLabel(eventType: string): string {
+  return EVENT_LABELS[eventType] ?? eventType;
+}
