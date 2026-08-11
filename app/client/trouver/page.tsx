@@ -122,6 +122,7 @@ export default async function ClientTrouverPage({
               <label className="mb-1.5 block text-xs font-medium text-slate-600">Trier par</label>
               <Select name="tri" defaultValue={params.tri ?? "pertinence"}>
                 <option value="pertinence">Pertinence</option>
+                <option value="note">Meilleures notes</option>
                 <option value="distance">Distance</option>
                 <option value="experience">Expérience</option>
                 <option value="anciennete">Ancienneté</option>

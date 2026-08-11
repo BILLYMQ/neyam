@@ -3,11 +3,18 @@ import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { requireRole } from "@/lib/auth/session";
 import { Card, CardContent } from "@/components/ui/card";
-import { MissionStatusBadge, UrgencyBadge } from "@/components/ui/status-badge";
+import {
+  MissionPaymentStatusBadge,
+  MissionStatusBadge,
+  UrgencyBadge,
+} from "@/components/ui/status-badge";
 import { MissionTimeline } from "@/components/missions/mission-timeline";
 import { MissionResponseForm } from "@/components/worker/mission-response-form";
 import { MissionProgressActions } from "@/components/worker/mission-progress-actions";
+import { SubmitReviewForm } from "@/components/missions/submit-review-form";
+import { OpenDisputeForm } from "@/components/disputes/open-dispute-form";
 import { REQUEST_URGENCY_LABELS } from "@/lib/constants";
+import { formatXaf } from "@/lib/finance/commission";
 import { formatDate } from "@/lib/utils";
 import type { Mission, MissionEvent, ServiceRequest } from "@/types";
 
@@ -54,6 +61,18 @@ export default async function WorkerMissionDetailPage({
     .select("*")
     .eq("mission_id", id)
     .order("created_at", { ascending: false });
+
+  const isCompleted = missionData.status === "completed";
+  let hasReviewed = false;
+  if (isCompleted) {
+    const { data: existingReview } = await supabase
+      .from("reviews")
+      .select("id")
+      .eq("mission_id", id)
+      .eq("reviewer_profile_id", profile.id)
+      .maybeSingle();
+    hasReviewed = Boolean(existingReview);
+  }
 
   return (
     <div className="space-y-6">
@@ -123,24 +142,79 @@ export default async function WorkerMissionDetailPage({
               </div>
             </CardContent>
           </Card>
+
+          {isCompleted && !hasReviewed && missionData.request?.client_id && (
+            <Card>
+              <CardContent>
+                <h2 className="text-sm font-semibold text-slate-900">Évaluer le client</h2>
+                <div className="mt-4">
+                  <SubmitReviewForm
+                    missionId={missionData.id}
+                    reviewedProfileId={missionData.request.client_id}
+                    label="Comment s'est passée la mission avec ce client ?"
+                  />
+                </div>
+              </CardContent>
+            </Card>
+          )}
         </div>
 
-        <Card className="h-fit">
-          <CardContent>
-            <h2 className="text-sm font-semibold text-slate-900">Actions</h2>
-            <div className="mt-4">
-              {missionData.status === "assigned" && (
-                <MissionResponseForm missionId={missionData.id} />
-              )}
-              {["accepted", "on_the_way", "arrived", "working"].includes(missionData.status) && (
-                <MissionProgressActions missionId={missionData.id} currentStatus={missionData.status} />
-              )}
-              {["completed", "cancelled", "declined"].includes(missionData.status) && (
-                <p className="text-sm text-slate-500">Aucune action disponible.</p>
-              )}
-            </div>
-          </CardContent>
-        </Card>
+        <div className="space-y-6">
+          {isCompleted && (
+            <Card className="h-fit">
+              <CardContent>
+                <h2 className="text-sm font-semibold text-slate-900">Finances</h2>
+                <dl className="mt-4 space-y-3 text-sm">
+                  <div className="flex items-center justify-between">
+                    <dt className="text-slate-500">Statut du paiement</dt>
+                    <dd>
+                      <MissionPaymentStatusBadge status={missionData.payment_status} />
+                    </dd>
+                  </div>
+                  {missionData.final_amount !== null && (
+                    <div className="flex items-center justify-between">
+                      <dt className="text-slate-500">Montant final</dt>
+                      <dd className="font-medium text-slate-900">
+                        {formatXaf(missionData.final_amount)}
+                      </dd>
+                    </div>
+                  )}
+                  {missionData.worker_amount !== null && (
+                    <div className="flex items-center justify-between">
+                      <dt className="text-slate-500">Votre part</dt>
+                      <dd className="font-medium text-slate-900">
+                        {formatXaf(missionData.worker_amount)}
+                      </dd>
+                    </div>
+                  )}
+                </dl>
+              </CardContent>
+            </Card>
+          )}
+
+          <Card className="h-fit">
+            <CardContent>
+              <h2 className="text-sm font-semibold text-slate-900">Actions</h2>
+              <div className="mt-4">
+                {missionData.status === "assigned" && (
+                  <MissionResponseForm missionId={missionData.id} />
+                )}
+                {["accepted", "on_the_way", "arrived", "working"].includes(missionData.status) && (
+                  <MissionProgressActions missionId={missionData.id} currentStatus={missionData.status} />
+                )}
+                {isCompleted && missionData.request?.client_id && (
+                  <OpenDisputeForm
+                    missionId={missionData.id}
+                    againstProfileId={missionData.request.client_id}
+                  />
+                )}
+                {["cancelled", "declined"].includes(missionData.status) && (
+                  <p className="text-sm text-slate-500">Aucune action disponible.</p>
+                )}
+              </div>
+            </CardContent>
+          </Card>
+        </div>
       </div>
     </div>
   );

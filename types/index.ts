@@ -2,8 +2,21 @@ import type {
   AccountStatus,
   AssignmentResponse,
   AvailabilityStatus,
+  CommissionType,
+  DisputeCategory,
+  DisputePriority,
+  DisputeStatus,
+  EarningStatus,
+  EvidenceType,
+  InvoiceStatus,
+  MissionPaymentStatus,
   MissionStatus,
   NotificationType,
+  PaymentMethod,
+  PaymentStatus,
+  PayoutStatus,
+  PricingType,
+  QuoteStatus,
   RequestUrgency,
   ServiceRequestStatus,
   SkillLevel,
@@ -19,8 +32,21 @@ export type {
   AccountStatus,
   AssignmentResponse,
   AvailabilityStatus,
+  CommissionType,
+  DisputeCategory,
+  DisputePriority,
+  DisputeStatus,
+  EarningStatus,
+  EvidenceType,
+  InvoiceStatus,
+  MissionPaymentStatus,
   MissionStatus,
   NotificationType,
+  PaymentMethod,
+  PaymentStatus,
+  PayoutStatus,
+  PricingType,
+  QuoteStatus,
   RequestUrgency,
   ServiceRequestStatus,
   SkillLevel,
@@ -192,6 +218,13 @@ export interface Mission {
   completion_notes: string | null;
   created_at: string;
   updated_at: string;
+  pricing_type: PricingType | null;
+  quoted_amount: number | null;
+  final_amount: number | null;
+  currency: string;
+  worker_amount: number | null;
+  neya_fee: number | null;
+  payment_status: MissionPaymentStatus;
 }
 
 export interface MissionAssignment {
@@ -238,7 +271,156 @@ export interface WorkerSearchResult {
   presence_status: WorkerPresenceStatus;
   primary_skill_name: string | null;
   distance_km: number | null;
+  avg_rating: number | null;
+  review_count: number;
   score: number;
   created_at: string;
   total_count: number;
+}
+
+// ---------------------------------------------------------------------------
+// Phase 3 — tarification, paiements, revenus, avis, litiges
+// ---------------------------------------------------------------------------
+
+export interface CommissionRule {
+  id: string;
+  name: string;
+  commission_type: CommissionType;
+  percentage_bps: number | null;
+  fixed_amount: number | null;
+  category_id: string | null;
+  is_active: boolean;
+  created_by: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface Quote {
+  id: string;
+  quote_number: string;
+  service_request_id: string;
+  client_id: string;
+  amount: number;
+  currency: string;
+  description: string | null;
+  status: QuoteStatus;
+  valid_until: string | null;
+  created_by: string | null;
+  created_at: string;
+  accepted_at: string | null;
+  rejected_at: string | null;
+}
+
+export interface Payment {
+  id: string;
+  payment_number: string;
+  mission_id: string;
+  client_id: string;
+  amount: number;
+  currency: string;
+  method: PaymentMethod;
+  provider: string | null;
+  external_reference: string | null;
+  status: PaymentStatus;
+  paid_at: string | null;
+  recorded_by: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface WorkerPayout {
+  id: string;
+  payout_number: string;
+  worker_id: string;
+  amount: number;
+  currency: string;
+  method: PaymentMethod;
+  destination_masked: string | null;
+  status: PayoutStatus;
+  external_reference: string | null;
+  processed_by: string | null;
+  processed_at: string | null;
+  created_at: string;
+}
+
+export interface WorkerEarning {
+  id: string;
+  worker_id: string;
+  mission_id: string;
+  payment_id: string | null;
+  gross_amount: number;
+  neya_fee: number;
+  net_amount: number;
+  currency: string;
+  status: EarningStatus;
+  available_at: string | null;
+  paid_at: string | null;
+  payout_id: string | null;
+  created_at: string;
+}
+
+export interface Invoice {
+  id: string;
+  invoice_number: string;
+  client_id: string;
+  mission_id: string;
+  subtotal: number;
+  total: number;
+  currency: string;
+  status: InvoiceStatus;
+  issued_at: string | null;
+  due_at: string | null;
+  paid_at: string | null;
+  created_at: string;
+}
+
+export interface Review {
+  id: string;
+  mission_id: string;
+  reviewer_profile_id: string;
+  reviewed_profile_id: string;
+  rating: number;
+  comment: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface Dispute {
+  id: string;
+  mission_id: string;
+  opened_by: string;
+  against_profile_id: string;
+  category: DisputeCategory;
+  description: string;
+  status: DisputeStatus;
+  priority: DisputePriority;
+  resolution: string | null;
+  resolved_by: string | null;
+  opened_at: string;
+  resolved_at: string | null;
+}
+
+export interface DisputeEvidence {
+  id: string;
+  dispute_id: string;
+  uploaded_by: string;
+  storage_path: string;
+  evidence_type: EvidenceType;
+  created_at: string;
+}
+
+export interface WorkerPublicProfile {
+  worker_id: string;
+  profile_id: string;
+  first_name: string;
+  professional_title: string | null;
+  bio: string | null;
+  years_experience: number | null;
+  city: string | null;
+  district: string | null;
+  verification_status: WorkerVerificationStatus;
+  can_travel: boolean;
+  missions_completed: number;
+  avg_rating: number | null;
+  review_count: number;
 }

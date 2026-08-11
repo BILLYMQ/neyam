@@ -1,6 +1,16 @@
 import type {
   AccountStatus,
+  DisputeCategory,
+  DisputePriority,
+  DisputeStatus,
+  EarningStatus,
+  InvoiceStatus,
+  MissionPaymentStatus,
   MissionStatus,
+  PaymentMethod,
+  PaymentStatus,
+  PayoutStatus,
+  QuoteStatus,
   RequestUrgency,
   ServiceRequestStatus,
   SkillLevel,
@@ -85,6 +95,93 @@ export const MISSION_STATUS_LABELS: Record<MissionStatus, string> = {
   disputed: "Litige",
 };
 
+// ---------------------------------------------------------------------------
+// Phase 3 — tarification, paiements, revenus, avis, litiges
+// ---------------------------------------------------------------------------
+
+export const PAYMENT_METHOD_LABELS: Record<PaymentMethod, string> = {
+  cash: "Espèces",
+  orange_money: "Orange Money",
+  mtn_momo: "MTN Mobile Money",
+  bank_transfer: "Virement bancaire",
+  card: "Carte bancaire",
+  other: "Autre",
+};
+
+export const PAYMENT_STATUS_LABELS: Record<PaymentStatus, string> = {
+  pending: "En attente",
+  processing: "En cours de traitement",
+  paid: "Payé",
+  failed: "Échoué",
+  refunded: "Remboursé",
+  cancelled: "Annulé",
+};
+
+export const MISSION_PAYMENT_STATUS_LABELS: Record<MissionPaymentStatus, string> = {
+  unpaid: "Non payée",
+  partial: "Partiellement payée",
+  paid: "Payée",
+  refunded: "Remboursée",
+};
+
+export const QUOTE_STATUS_LABELS: Record<QuoteStatus, string> = {
+  draft: "Brouillon",
+  sent: "Envoyé",
+  accepted: "Accepté",
+  rejected: "Refusé",
+  expired: "Expiré",
+  cancelled: "Annulé",
+};
+
+export const EARNING_STATUS_LABELS: Record<EarningStatus, string> = {
+  pending: "En attente",
+  available: "Disponible",
+  paid: "Versé",
+  held: "Bloqué (litige)",
+  cancelled: "Annulé",
+};
+
+export const PAYOUT_STATUS_LABELS: Record<PayoutStatus, string> = {
+  pending: "En attente",
+  processing: "En cours",
+  paid: "Versé",
+  failed: "Échoué",
+  cancelled: "Annulé",
+};
+
+export const INVOICE_STATUS_LABELS: Record<InvoiceStatus, string> = {
+  draft: "Brouillon",
+  issued: "Émise",
+  paid: "Payée",
+  cancelled: "Annulée",
+};
+
+export const DISPUTE_STATUS_LABELS: Record<DisputeStatus, string> = {
+  open: "Ouvert",
+  reviewing: "En cours d'examen",
+  resolved: "Résolu",
+  rejected: "Rejeté",
+  cancelled: "Annulé",
+};
+
+export const DISPUTE_CATEGORY_LABELS: Record<DisputeCategory, string> = {
+  payment: "Paiement",
+  theft: "Vol",
+  damage: "Dommage matériel",
+  behavior: "Comportement",
+  service_quality: "Qualité de service",
+  no_show: "Absence",
+  safety: "Sécurité",
+  other: "Autre",
+};
+
+export const DISPUTE_PRIORITY_LABELS: Record<DisputePriority, string> = {
+  low: "Faible",
+  normal: "Normale",
+  high: "Élevée",
+  urgent: "Urgente",
+};
+
 export const WEEKDAY_LABELS = [
   "Dimanche",
   "Lundi",
@@ -122,8 +219,9 @@ export const WORKER_NAV_ITEMS = [
   { label: "Formations", href: "/worker/formations", enabled: false },
   { label: "Certifications", href: "/worker/certifications", enabled: false },
   { label: "Mon badge", href: "/worker/badge", enabled: false },
-  { label: "Revenus", href: "/worker/revenus", enabled: false },
-  { label: "Évaluations", href: "/worker/evaluations", enabled: false },
+  { label: "Revenus", href: "/worker/revenus", enabled: true },
+  { label: "Évaluations", href: "/worker/evaluations", enabled: true },
+  { label: "Litiges", href: "/worker/litiges", enabled: true },
   { label: "Notifications", href: "/worker/notifications", enabled: true },
   { label: "Assistance", href: "/worker/assistance", enabled: false },
 ] as const;
@@ -134,9 +232,10 @@ export const CLIENT_NAV_ITEMS = [
   { label: "Demander un service", href: "/client/demander", enabled: true },
   { label: "Mes demandes", href: "/client/demandes", enabled: true },
   { label: "Missions", href: "/client/missions", enabled: true },
-  { label: "Paiements", href: "/client/paiements", enabled: false },
+  { label: "Paiements", href: "/client/paiements", enabled: true },
   { label: "Messages", href: "/client/messages", enabled: false },
-  { label: "Évaluations", href: "/client/evaluations", enabled: false },
+  { label: "Évaluations", href: "/client/evaluations", enabled: true },
+  { label: "Litiges", href: "/client/litiges", enabled: true },
   { label: "Assistance", href: "/client/assistance", enabled: false },
 ] as const;
 
@@ -153,8 +252,11 @@ export const ADMIN_NAV_ITEMS = [
   { label: "Formations", href: "/admin/formations", enabled: false },
   { label: "Certifications", href: "/admin/certifications", enabled: false },
   { label: "Badges", href: "/admin/badges", enabled: false },
-  { label: "Paiements", href: "/admin/paiements", enabled: false },
-  { label: "Incidents", href: "/admin/incidents", enabled: false },
+  { label: "Devis", href: "/admin/devis", enabled: true },
+  { label: "Paiements", href: "/admin/paiements", enabled: true },
+  { label: "Revenus", href: "/admin/revenus", enabled: true },
+  { label: "Versements", href: "/admin/versements", enabled: true },
+  { label: "Incidents", href: "/admin/incidents", enabled: true },
   { label: "Notifications", href: "/admin/notifications", enabled: false },
   { label: "Paramètres", href: "/admin/parametres", enabled: false },
 ] as const;

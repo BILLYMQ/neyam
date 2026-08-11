@@ -10,6 +10,7 @@ interface SubmitButtonProps {
   variant?: ButtonVariant;
   size?: ButtonSize;
   className?: string;
+  disabled?: boolean;
 }
 
 export function SubmitButton({
@@ -18,11 +19,18 @@ export function SubmitButton({
   variant,
   size,
   className,
+  disabled,
 }: SubmitButtonProps) {
   const { pending } = useFormStatus();
 
   return (
-    <Button type="submit" disabled={pending} variant={variant} size={size} className={className}>
+    <Button
+      type="submit"
+      disabled={pending || disabled}
+      variant={variant}
+      size={size}
+      className={className}
+    >
       {pending && <Spinner />}
       {pending ? (pendingLabel ?? children) : children}
     </Button>

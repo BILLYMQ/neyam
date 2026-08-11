@@ -3,16 +3,25 @@ import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { requireRole } from "@/lib/auth/session";
 import { Card, CardContent } from "@/components/ui/card";
-import { RequestStatusBadge, UrgencyBadge } from "@/components/ui/status-badge";
+import {
+  MissionPaymentStatusBadge,
+  RequestStatusBadge,
+  UrgencyBadge,
+} from "@/components/ui/status-badge";
 import { RequestImageGallery } from "@/components/requests/request-image-gallery";
 import { MissionTimeline } from "@/components/missions/mission-timeline";
 import { CancelRequestButton } from "@/components/client/cancel-request-button";
+import { QuoteResponseCard } from "@/components/client/quote-response-card";
+import { SubmitReviewForm } from "@/components/missions/submit-review-form";
+import { OpenDisputeForm } from "@/components/disputes/open-dispute-form";
 import { REQUEST_URGENCY_LABELS } from "@/lib/constants";
+import { formatXaf } from "@/lib/finance/commission";
 import { formatDate, getInitials } from "@/lib/utils";
 import type {
   Mission,
   MissionEvent,
   Profile,
+  Quote,
   ServiceRequest,
   ServiceRequestImage,
   Worker,
@@ -46,7 +55,7 @@ export default async function ClientRequestDetailPage({
 
   const requestData = request as ServiceRequest;
 
-  const [{ data: images }, { data: mission }] = await Promise.all([
+  const [{ data: images }, { data: mission }, { data: pendingQuote }] = await Promise.all([
     supabase.from("service_request_images").select("*").eq("request_id", id),
     supabase
       .from("missions")
@@ -55,18 +64,39 @@ export default async function ClientRequestDetailPage({
       .order("created_at", { ascending: false })
       .limit(1)
       .maybeSingle(),
+    supabase
+      .from("quotes")
+      .select("*")
+      .eq("service_request_id", id)
+      .eq("status", "sent")
+      .order("created_at", { ascending: false })
+      .limit(1)
+      .maybeSingle(),
   ]);
 
   const missionData = mission as unknown as MissionWithWorker | null;
+  const quoteData = pendingQuote as Quote | null;
 
   let events: MissionEvent[] = [];
+  let hasReviewed = false;
   if (missionData) {
-    const { data } = await supabase
-      .from("mission_events")
-      .select("*")
-      .eq("mission_id", missionData.id)
-      .order("created_at", { ascending: false });
-    events = (data ?? []) as MissionEvent[];
+    const [{ data: eventsData }, { data: existingReview }] = await Promise.all([
+      supabase
+        .from("mission_events")
+        .select("*")
+        .eq("mission_id", missionData.id)
+        .order("created_at", { ascending: false }),
+      missionData.status === "completed"
+        ? supabase
+            .from("reviews")
+            .select("id")
+            .eq("mission_id", missionData.id)
+            .eq("reviewer_profile_id", profile.id)
+            .maybeSingle()
+        : Promise.resolve({ data: null }),
+    ]);
+    events = (eventsData ?? []) as MissionEvent[];
+    hasReviewed = Boolean(existingReview);
   }
 
   const canCancel = !["closed", "cancelled"].includes(requestData.status);
@@ -138,9 +168,33 @@ export default async function ClientRequestDetailPage({
               </CardContent>
             </Card>
           )}
+
+          {missionData?.status === "completed" && !hasReviewed && missionData.worker && (
+            <Card>
+              <CardContent>
+                <h2 className="text-sm font-semibold text-slate-900">Évaluer le professionnel</h2>
+                <div className="mt-4">
+                  <SubmitReviewForm
+                    missionId={missionData.id}
+                    reviewedProfileId={missionData.worker.profile.id}
+                    label="Comment s'est passée la mission ?"
+                  />
+                </div>
+              </CardContent>
+            </Card>
+          )}
         </div>
 
         <div className="space-y-6">
+          {quoteData && (
+            <Card>
+              <CardContent>
+                <h2 className="mb-1 text-sm font-semibold text-slate-900">Devis reçu</h2>
+                <QuoteResponseCard quote={quoteData} />
+              </CardContent>
+            </Card>
+          )}
+
           <Card>
             <CardContent>
               <h2 className="text-sm font-semibold text-slate-900">Professionnel</h2>
@@ -168,6 +222,42 @@ export default async function ClientRequestDetailPage({
               )}
             </CardContent>
           </Card>
+
+          {missionData?.status === "completed" && (
+            <Card>
+              <CardContent>
+                <h2 className="text-sm font-semibold text-slate-900">Finances</h2>
+                <dl className="mt-4 space-y-3 text-sm">
+                  <div className="flex items-center justify-between">
+                    <dt className="text-slate-500">Statut du paiement</dt>
+                    <dd>
+                      <MissionPaymentStatusBadge status={missionData.payment_status} />
+                    </dd>
+                  </div>
+                  {missionData.final_amount !== null && (
+                    <div className="flex items-center justify-between">
+                      <dt className="text-slate-500">Montant final</dt>
+                      <dd className="font-medium text-slate-900">
+                        {formatXaf(missionData.final_amount)}
+                      </dd>
+                    </div>
+                  )}
+                </dl>
+              </CardContent>
+            </Card>
+          )}
+
+          {missionData?.status === "completed" && missionData.worker && (
+            <Card>
+              <CardContent>
+                <h2 className="mb-3 text-sm font-semibold text-slate-900">Un problème ?</h2>
+                <OpenDisputeForm
+                  missionId={missionData.id}
+                  againstProfileId={missionData.worker.profile.id}
+                />
+              </CardContent>
+            </Card>
+          )}
 
           {canCancel && (
             <Card>

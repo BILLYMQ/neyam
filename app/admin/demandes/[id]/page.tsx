@@ -7,12 +7,16 @@ import { RequestStatusBadge, UrgencyBadge } from "@/components/ui/status-badge";
 import { RequestImageGallery } from "@/components/requests/request-image-gallery";
 import { MissionTimeline } from "@/components/missions/mission-timeline";
 import { MatchingResults } from "@/components/admin/matching-results";
+import { CreateQuoteForm } from "@/components/admin/create-quote-form";
+import { QuoteStatusBadge } from "@/components/ui/status-badge";
 import { REQUEST_URGENCY_LABELS } from "@/lib/constants";
+import { formatXaf } from "@/lib/finance/commission";
 import { formatDate } from "@/lib/utils";
 import type {
   Mission,
   MissionEvent,
   Profile,
+  Quote,
   ServiceRequest,
   ServiceRequestImage,
   WorkerSearchResult,
@@ -45,7 +49,7 @@ export default async function AdminRequestDetailPage({
 
   const requestData = request as unknown as RequestWithClient;
 
-  const [{ data: images }, { data: mission }] = await Promise.all([
+  const [{ data: images }, { data: mission }, { data: quotesData }] = await Promise.all([
     supabase.from("service_request_images").select("*").eq("request_id", id),
     supabase
       .from("missions")
@@ -54,9 +58,16 @@ export default async function AdminRequestDetailPage({
       .order("created_at", { ascending: false })
       .limit(1)
       .maybeSingle(),
+    supabase
+      .from("quotes")
+      .select("*")
+      .eq("service_request_id", id)
+      .order("created_at", { ascending: false }),
   ]);
 
   const missionData = mission as Mission | null;
+  const quotes = (quotesData ?? []) as Quote[];
+  const canQuote = missionData !== null && !["completed", "cancelled"].includes(missionData.status);
 
   let events: MissionEvent[] = [];
   if (missionData) {
@@ -161,6 +172,37 @@ export default async function AdminRequestDetailPage({
         </div>
 
         <div className="space-y-6">
+          {canQuote && (
+            <Card>
+              <CardContent>
+                <h2 className="mb-3 text-sm font-semibold text-slate-900">Envoyer un devis</h2>
+                <CreateQuoteForm requestId={requestData.id} />
+              </CardContent>
+            </Card>
+          )}
+
+          {quotes.length > 0 && (
+            <Card>
+              <CardContent>
+                <h2 className="mb-3 text-sm font-semibold text-slate-900">Devis envoyés</h2>
+                <div className="space-y-3">
+                  {quotes.map((quote) => (
+                    <div
+                      key={quote.id}
+                      className="flex items-center justify-between rounded-lg border border-slate-200 px-3 py-2"
+                    >
+                      <div>
+                        <p className="text-sm font-medium text-slate-900">{formatXaf(quote.amount)}</p>
+                        <p className="text-xs text-slate-500">{quote.quote_number}</p>
+                      </div>
+                      <QuoteStatusBadge status={quote.status} />
+                    </div>
+                  ))}
+                </div>
+              </CardContent>
+            </Card>
+          )}
+
           {canAssign ? (
             <div>
               <h2 className="mb-3 text-sm font-semibold text-slate-900">

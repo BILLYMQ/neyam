@@ -4,10 +4,16 @@ import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { requireAdmin } from "@/lib/auth/session";
 import { Card, CardContent } from "@/components/ui/card";
-import { MissionStatusBadge, UrgencyBadge } from "@/components/ui/status-badge";
+import {
+  MissionPaymentStatusBadge,
+  MissionStatusBadge,
+  UrgencyBadge,
+} from "@/components/ui/status-badge";
 import { MissionTimeline } from "@/components/missions/mission-timeline";
 import { CancelMissionButton } from "@/components/admin/cancel-mission-button";
+import { RecordPaymentForm } from "@/components/admin/record-payment-form";
 import { getInitials } from "@/lib/utils";
+import { formatXaf } from "@/lib/finance/commission";
 import type { Mission, MissionEvent, Profile, ServiceRequest, Worker } from "@/types";
 
 export const metadata: Metadata = { title: "Détail de la mission" };
@@ -100,6 +106,53 @@ export default async function AdminMissionDetailPage({
               )}
             </CardContent>
           </Card>
+
+          {missionData.status === "completed" && (
+            <Card>
+              <CardContent>
+                <h2 className="mb-3 text-sm font-semibold text-slate-900">Paiement</h2>
+                {missionData.payment_status === "paid" ? (
+                  <dl className="space-y-3 text-sm">
+                    <div className="flex items-center justify-between">
+                      <dt className="text-slate-500">Statut</dt>
+                      <dd>
+                        <MissionPaymentStatusBadge status={missionData.payment_status} />
+                      </dd>
+                    </div>
+                    {missionData.final_amount !== null && (
+                      <div className="flex items-center justify-between">
+                        <dt className="text-slate-500">Montant final</dt>
+                        <dd className="font-medium text-slate-900">
+                          {formatXaf(missionData.final_amount)}
+                        </dd>
+                      </div>
+                    )}
+                    {missionData.neya_fee !== null && (
+                      <div className="flex items-center justify-between">
+                        <dt className="text-slate-500">Commission NEYA</dt>
+                        <dd className="font-medium text-slate-900">
+                          {formatXaf(missionData.neya_fee)}
+                        </dd>
+                      </div>
+                    )}
+                    {missionData.worker_amount !== null && (
+                      <div className="flex items-center justify-between">
+                        <dt className="text-slate-500">Part du professionnel</dt>
+                        <dd className="font-medium text-slate-900">
+                          {formatXaf(missionData.worker_amount)}
+                        </dd>
+                      </div>
+                    )}
+                  </dl>
+                ) : (
+                  <RecordPaymentForm
+                    missionId={missionData.id}
+                    suggestedAmount={missionData.quoted_amount}
+                  />
+                )}
+              </CardContent>
+            </Card>
+          )}
 
           {canCancel && (
             <Card>

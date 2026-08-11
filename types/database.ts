@@ -82,7 +82,72 @@ export type NotificationType =
   | "mission_declined"
   | "mission_completed"
   | "new_request"
-  | "profile_verified";
+  | "profile_verified"
+  | "quote_available"
+  | "payment_confirmed"
+  | "mission_paid"
+  | "earning_available"
+  | "payout_completed"
+  | "new_review"
+  | "dispute_opened"
+  | "dispute_resolved"
+  | "evidence_requested";
+
+// ---------------------------------------------------------------------------
+// Phase 3 — tarification, paiements, revenus, avis, litiges
+// ---------------------------------------------------------------------------
+
+export type PricingType = "fixed" | "hourly" | "quote" | "negotiated";
+
+export type MissionPaymentStatus = "unpaid" | "partial" | "paid" | "refunded";
+
+export type QuoteStatus =
+  | "draft"
+  | "sent"
+  | "accepted"
+  | "rejected"
+  | "expired"
+  | "cancelled";
+
+export type PaymentMethod =
+  | "cash"
+  | "orange_money"
+  | "mtn_momo"
+  | "bank_transfer"
+  | "card"
+  | "other";
+
+export type PaymentStatus =
+  | "pending"
+  | "processing"
+  | "paid"
+  | "failed"
+  | "refunded"
+  | "cancelled";
+
+export type EarningStatus = "pending" | "available" | "paid" | "held" | "cancelled";
+
+export type PayoutStatus = "pending" | "processing" | "paid" | "failed" | "cancelled";
+
+export type InvoiceStatus = "draft" | "issued" | "paid" | "cancelled";
+
+export type DisputeStatus = "open" | "reviewing" | "resolved" | "rejected" | "cancelled";
+
+export type DisputeCategory =
+  | "payment"
+  | "theft"
+  | "damage"
+  | "behavior"
+  | "service_quality"
+  | "no_show"
+  | "safety"
+  | "other";
+
+export type DisputePriority = "low" | "normal" | "high" | "urgent";
+
+export type EvidenceType = "photo" | "document" | "other";
+
+export type CommissionType = "percentage" | "fixed";
 
 export interface Database {
   public: {
@@ -343,11 +408,223 @@ export interface Database {
           completion_notes: string | null;
           created_at: string;
           updated_at: string;
+          pricing_type: PricingType | null;
+          quoted_amount: number | null;
+          final_amount: number | null;
+          currency: string;
+          worker_amount: number | null;
+          neya_fee: number | null;
+          payment_status: MissionPaymentStatus;
         };
         Insert: Partial<Database["public"]["Tables"]["missions"]["Row"]> & {
           request_id: string;
         };
         Update: Partial<Database["public"]["Tables"]["missions"]["Row"]>;
+        Relationships: [];
+      };
+      commission_rules: {
+        Row: {
+          id: string;
+          name: string;
+          commission_type: CommissionType;
+          percentage_bps: number | null;
+          fixed_amount: number | null;
+          category_id: string | null;
+          is_active: boolean;
+          created_by: string | null;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: Partial<
+          Database["public"]["Tables"]["commission_rules"]["Row"]
+        > & { name: string };
+        Update: Partial<Database["public"]["Tables"]["commission_rules"]["Row"]>;
+        Relationships: [];
+      };
+      quotes: {
+        Row: {
+          id: string;
+          quote_number: string;
+          service_request_id: string;
+          client_id: string;
+          amount: number;
+          currency: string;
+          description: string | null;
+          status: QuoteStatus;
+          valid_until: string | null;
+          created_by: string | null;
+          created_at: string;
+          accepted_at: string | null;
+          rejected_at: string | null;
+        };
+        Insert: Partial<Database["public"]["Tables"]["quotes"]["Row"]> & {
+          quote_number: string;
+          service_request_id: string;
+          client_id: string;
+          amount: number;
+        };
+        Update: Partial<Database["public"]["Tables"]["quotes"]["Row"]>;
+        Relationships: [];
+      };
+      payments: {
+        Row: {
+          id: string;
+          payment_number: string;
+          mission_id: string;
+          client_id: string;
+          amount: number;
+          currency: string;
+          method: PaymentMethod;
+          provider: string | null;
+          external_reference: string | null;
+          status: PaymentStatus;
+          paid_at: string | null;
+          recorded_by: string | null;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: Partial<Database["public"]["Tables"]["payments"]["Row"]> & {
+          payment_number: string;
+          mission_id: string;
+          client_id: string;
+          amount: number;
+          method: PaymentMethod;
+        };
+        Update: Partial<Database["public"]["Tables"]["payments"]["Row"]>;
+        Relationships: [];
+      };
+      worker_payouts: {
+        Row: {
+          id: string;
+          payout_number: string;
+          worker_id: string;
+          amount: number;
+          currency: string;
+          method: PaymentMethod;
+          destination_masked: string | null;
+          status: PayoutStatus;
+          external_reference: string | null;
+          processed_by: string | null;
+          processed_at: string | null;
+          created_at: string;
+        };
+        Insert: Partial<
+          Database["public"]["Tables"]["worker_payouts"]["Row"]
+        > & { payout_number: string; worker_id: string; amount: number; method: PaymentMethod };
+        Update: Partial<Database["public"]["Tables"]["worker_payouts"]["Row"]>;
+        Relationships: [];
+      };
+      worker_earnings: {
+        Row: {
+          id: string;
+          worker_id: string;
+          mission_id: string;
+          payment_id: string | null;
+          gross_amount: number;
+          neya_fee: number;
+          net_amount: number;
+          currency: string;
+          status: EarningStatus;
+          available_at: string | null;
+          paid_at: string | null;
+          payout_id: string | null;
+          created_at: string;
+        };
+        Insert: Partial<
+          Database["public"]["Tables"]["worker_earnings"]["Row"]
+        > & {
+          worker_id: string;
+          mission_id: string;
+          gross_amount: number;
+          neya_fee: number;
+          net_amount: number;
+        };
+        Update: Partial<Database["public"]["Tables"]["worker_earnings"]["Row"]>;
+        Relationships: [];
+      };
+      invoices: {
+        Row: {
+          id: string;
+          invoice_number: string;
+          client_id: string;
+          mission_id: string;
+          subtotal: number;
+          total: number;
+          currency: string;
+          status: InvoiceStatus;
+          issued_at: string | null;
+          due_at: string | null;
+          paid_at: string | null;
+          created_at: string;
+        };
+        Insert: Partial<Database["public"]["Tables"]["invoices"]["Row"]> & {
+          invoice_number: string;
+          client_id: string;
+          mission_id: string;
+          subtotal: number;
+          total: number;
+        };
+        Update: Partial<Database["public"]["Tables"]["invoices"]["Row"]>;
+        Relationships: [];
+      };
+      reviews: {
+        Row: {
+          id: string;
+          mission_id: string;
+          reviewer_profile_id: string;
+          reviewed_profile_id: string;
+          rating: number;
+          comment: string | null;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: Partial<Database["public"]["Tables"]["reviews"]["Row"]> & {
+          mission_id: string;
+          reviewer_profile_id: string;
+          reviewed_profile_id: string;
+          rating: number;
+        };
+        Update: Partial<Database["public"]["Tables"]["reviews"]["Row"]>;
+        Relationships: [];
+      };
+      disputes: {
+        Row: {
+          id: string;
+          mission_id: string;
+          opened_by: string;
+          against_profile_id: string;
+          category: DisputeCategory;
+          description: string;
+          status: DisputeStatus;
+          priority: DisputePriority;
+          resolution: string | null;
+          resolved_by: string | null;
+          opened_at: string;
+          resolved_at: string | null;
+        };
+        Insert: Partial<Database["public"]["Tables"]["disputes"]["Row"]> & {
+          mission_id: string;
+          opened_by: string;
+          against_profile_id: string;
+          category: DisputeCategory;
+          description: string;
+        };
+        Update: Partial<Database["public"]["Tables"]["disputes"]["Row"]>;
+        Relationships: [];
+      };
+      dispute_evidence: {
+        Row: {
+          id: string;
+          dispute_id: string;
+          uploaded_by: string;
+          storage_path: string;
+          evidence_type: EvidenceType;
+          created_at: string;
+        };
+        Insert: Partial<
+          Database["public"]["Tables"]["dispute_evidence"]["Row"]
+        > & { dispute_id: string; uploaded_by: string; storage_path: string };
+        Update: Partial<Database["public"]["Tables"]["dispute_evidence"]["Row"]>;
         Relationships: [];
       };
       mission_assignments: {
@@ -433,6 +710,8 @@ export interface Database {
           presence_status: WorkerPresenceStatus;
           primary_skill_name: string | null;
           distance_km: number | null;
+          avg_rating: number | null;
+          review_count: number;
           score: number;
           created_at: string;
           total_count: number;
@@ -466,6 +745,106 @@ export interface Database {
         Args: { p_mission_id: string; p_reason?: string | null };
         Returns: undefined;
       };
+      calculate_commission: {
+        Args: { p_amount: number; p_category_id?: string | null };
+        Returns: { neya_fee: number; worker_amount: number }[];
+      };
+      worker_rating_stats: {
+        Args: { p_worker_id: string };
+        Returns: { avg_rating: number; review_count: number; bayesian_score: number }[];
+      };
+      get_worker_public_profile: {
+        Args: { p_worker_id: string };
+        Returns: {
+          worker_id: string;
+          profile_id: string;
+          first_name: string;
+          professional_title: string | null;
+          bio: string | null;
+          years_experience: number | null;
+          city: string | null;
+          district: string | null;
+          verification_status: WorkerVerificationStatus;
+          can_travel: boolean;
+          missions_completed: number;
+          avg_rating: number | null;
+          review_count: number;
+        }[];
+      };
+      create_quote: {
+        Args: {
+          p_request_id: string;
+          p_amount: number;
+          p_description?: string | null;
+          p_valid_until?: string | null;
+        };
+        Returns: string;
+      };
+      respond_to_quote: {
+        Args: { p_quote_id: string; p_accept: boolean };
+        Returns: undefined;
+      };
+      record_payment: {
+        Args: {
+          p_mission_id: string;
+          p_method: PaymentMethod;
+          p_amount: number;
+          p_external_reference?: string | null;
+          p_paid_at?: string;
+          p_comment?: string | null;
+        };
+        Returns: string;
+      };
+      record_payout: {
+        Args: {
+          p_worker_id: string;
+          p_method: PaymentMethod;
+          p_destination_masked?: string | null;
+          p_external_reference?: string | null;
+          p_comment?: string | null;
+        };
+        Returns: string;
+      };
+      set_earning_hold: {
+        Args: { p_mission_id: string; p_hold: boolean; p_reason?: string | null };
+        Returns: undefined;
+      };
+      submit_review: {
+        Args: {
+          p_mission_id: string;
+          p_reviewed_profile_id: string;
+          p_rating: number;
+          p_comment?: string | null;
+        };
+        Returns: string;
+      };
+      open_dispute: {
+        Args: {
+          p_mission_id: string;
+          p_against_profile_id: string;
+          p_category: DisputeCategory;
+          p_description: string;
+          p_priority?: DisputePriority;
+        };
+        Returns: string;
+      };
+      add_dispute_evidence: {
+        Args: {
+          p_dispute_id: string;
+          p_storage_path: string;
+          p_evidence_type?: EvidenceType;
+        };
+        Returns: string;
+      };
+      resolve_dispute: {
+        Args: {
+          p_dispute_id: string;
+          p_status: DisputeStatus;
+          p_resolution?: string | null;
+          p_release_earning?: boolean | null;
+        };
+        Returns: undefined;
+      };
     };
     Enums: {
       user_role: UserRole;
@@ -482,6 +861,19 @@ export interface Database {
       mission_status: MissionStatus;
       assignment_response: AssignmentResponse;
       notification_type: NotificationType;
+      pricing_type: PricingType;
+      mission_payment_status: MissionPaymentStatus;
+      quote_status: QuoteStatus;
+      payment_method: PaymentMethod;
+      payment_status: PaymentStatus;
+      earning_status: EarningStatus;
+      payout_status: PayoutStatus;
+      invoice_status: InvoiceStatus;
+      dispute_status: DisputeStatus;
+      dispute_category: DisputeCategory;
+      dispute_priority: DisputePriority;
+      evidence_type: EvidenceType;
+      commission_type: CommissionType;
     };
     CompositeTypes: Record<string, never>;
   };

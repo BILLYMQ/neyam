@@ -1,8 +1,16 @@
 import { Badge, type BadgeTone } from "@/components/ui/badge";
 import {
   ACCOUNT_STATUS_LABELS,
+  DISPUTE_PRIORITY_LABELS,
+  DISPUTE_STATUS_LABELS,
   DOCUMENT_STATUS_LABELS,
+  EARNING_STATUS_LABELS,
+  INVOICE_STATUS_LABELS,
+  MISSION_PAYMENT_STATUS_LABELS,
   MISSION_STATUS_LABELS,
+  PAYMENT_STATUS_LABELS,
+  PAYOUT_STATUS_LABELS,
+  QUOTE_STATUS_LABELS,
   REQUEST_URGENCY_LABELS,
   SERVICE_REQUEST_STATUS_LABELS,
   WORKER_PRESENCE_LABELS,
@@ -10,7 +18,15 @@ import {
 } from "@/lib/constants";
 import type {
   AccountStatus,
+  DisputePriority,
+  DisputeStatus,
+  EarningStatus,
+  InvoiceStatus,
+  MissionPaymentStatus,
   MissionStatus,
+  PaymentStatus,
+  PayoutStatus,
+  QuoteStatus,
   RequestUrgency,
   ServiceRequestStatus,
   WorkerDocumentStatus,
@@ -99,4 +115,105 @@ export function UrgencyBadge({ urgency }: { urgency: RequestUrgency }) {
 
 export function PresenceBadge({ status }: { status: WorkerPresenceStatus }) {
   return <Badge tone={presenceTones[status]}>{WORKER_PRESENCE_LABELS[status]}</Badge>;
+}
+
+// ---------------------------------------------------------------------------
+// Phase 3 — tarification, paiements, revenus, avis, litiges
+// ---------------------------------------------------------------------------
+
+const paymentStatusTones: Record<PaymentStatus, BadgeTone> = {
+  pending: "amber",
+  processing: "blue",
+  paid: "green",
+  failed: "red",
+  refunded: "slate",
+  cancelled: "red",
+};
+
+const missionPaymentStatusTones: Record<MissionPaymentStatus, BadgeTone> = {
+  unpaid: "amber",
+  partial: "blue",
+  paid: "green",
+  refunded: "slate",
+};
+
+const quoteStatusTones: Record<QuoteStatus, BadgeTone> = {
+  draft: "slate",
+  sent: "blue",
+  accepted: "green",
+  rejected: "red",
+  expired: "slate",
+  cancelled: "red",
+};
+
+const earningStatusTones: Record<EarningStatus, BadgeTone> = {
+  pending: "amber",
+  available: "blue",
+  paid: "green",
+  held: "red",
+  cancelled: "slate",
+};
+
+const payoutStatusTones: Record<PayoutStatus, BadgeTone> = {
+  pending: "amber",
+  processing: "blue",
+  paid: "green",
+  failed: "red",
+  cancelled: "slate",
+};
+
+const invoiceStatusTones: Record<InvoiceStatus, BadgeTone> = {
+  draft: "slate",
+  issued: "blue",
+  paid: "green",
+  cancelled: "red",
+};
+
+const disputeStatusTones: Record<DisputeStatus, BadgeTone> = {
+  open: "amber",
+  reviewing: "blue",
+  resolved: "green",
+  rejected: "slate",
+  cancelled: "slate",
+};
+
+const disputePriorityTones: Record<DisputePriority, BadgeTone> = {
+  low: "slate",
+  normal: "blue",
+  high: "amber",
+  urgent: "red",
+};
+
+export function PaymentStatusBadge({ status }: { status: PaymentStatus }) {
+  return <Badge tone={paymentStatusTones[status]}>{PAYMENT_STATUS_LABELS[status]}</Badge>;
+}
+
+export function MissionPaymentStatusBadge({ status }: { status: MissionPaymentStatus }) {
+  return (
+    <Badge tone={missionPaymentStatusTones[status]}>{MISSION_PAYMENT_STATUS_LABELS[status]}</Badge>
+  );
+}
+
+export function QuoteStatusBadge({ status }: { status: QuoteStatus }) {
+  return <Badge tone={quoteStatusTones[status]}>{QUOTE_STATUS_LABELS[status]}</Badge>;
+}
+
+export function EarningStatusBadge({ status }: { status: EarningStatus }) {
+  return <Badge tone={earningStatusTones[status]}>{EARNING_STATUS_LABELS[status]}</Badge>;
+}
+
+export function PayoutStatusBadge({ status }: { status: PayoutStatus }) {
+  return <Badge tone={payoutStatusTones[status]}>{PAYOUT_STATUS_LABELS[status]}</Badge>;
+}
+
+export function InvoiceStatusBadge({ status }: { status: InvoiceStatus }) {
+  return <Badge tone={invoiceStatusTones[status]}>{INVOICE_STATUS_LABELS[status]}</Badge>;
+}
+
+export function DisputeStatusBadge({ status }: { status: DisputeStatus }) {
+  return <Badge tone={disputeStatusTones[status]}>{DISPUTE_STATUS_LABELS[status]}</Badge>;
+}
+
+export function DisputePriorityBadge({ priority }: { priority: DisputePriority }) {
+  return <Badge tone={disputePriorityTones[priority]}>{DISPUTE_PRIORITY_LABELS[priority]}</Badge>;
 }
