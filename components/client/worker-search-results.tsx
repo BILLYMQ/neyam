@@ -21,6 +21,11 @@ export function WorkerSearchResults({ results }: { results: WorkerSearchResult[]
                       {worker.first_name} {worker.last_name}
                     </p>
                     <VerificationStatusBadge status={worker.verification_status} />
+                    {worker.has_active_badge && (
+                      <span title="Badge NEYA actif" className="text-brand-600">
+                        🛡️
+                      </span>
+                    )}
                   </div>
                   <p className="mt-0.5 text-sm text-slate-600">
                     {worker.professional_title || worker.primary_skill_name || "Professionnel NEYA"}

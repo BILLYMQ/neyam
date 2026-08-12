@@ -71,6 +71,9 @@ export default async function ClientProfessionalProfilePage({
             <div className="flex flex-wrap items-center gap-2">
               <h1 className="text-xl font-semibold text-slate-900">{workerProfile.first_name}</h1>
               <VerificationStatusBadge status={workerProfile.verification_status} />
+              {workerProfile.has_active_badge && (
+                <Badge tone="blue">🛡️ Badge NEYA vérifié</Badge>
+              )}
             </div>
             <p className="mt-1 text-sm text-slate-600">
               {workerProfile.professional_title || "Professionnel NEYA"}
@@ -106,6 +109,21 @@ export default async function ClientProfessionalProfilePage({
           <CardContent>
             <h2 className="text-sm font-semibold text-slate-900">À propos</h2>
             <p className="mt-2 text-sm text-slate-700">{workerProfile.bio}</p>
+          </CardContent>
+        </Card>
+      )}
+
+      {workerProfile.certifications.length > 0 && (
+        <Card>
+          <CardContent>
+            <h2 className="text-sm font-semibold text-slate-900">Certifications actives</h2>
+            <div className="mt-3 flex flex-wrap gap-2">
+              {workerProfile.certifications.map((title) => (
+                <Badge key={title} tone="green">
+                  {title}
+                </Badge>
+              ))}
+            </div>
           </CardContent>
         </Card>
       )}

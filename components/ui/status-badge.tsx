@@ -1,34 +1,48 @@
 import { Badge, type BadgeTone } from "@/components/ui/badge";
 import {
   ACCOUNT_STATUS_LABELS,
+  BADGE_STATUS_LABELS,
+  CERTIFICATION_STATUS_LABELS,
   DISPUTE_PRIORITY_LABELS,
   DISPUTE_STATUS_LABELS,
   DOCUMENT_STATUS_LABELS,
   EARNING_STATUS_LABELS,
+  ENROLLMENT_STATUS_LABELS,
   INVOICE_STATUS_LABELS,
   MISSION_PAYMENT_STATUS_LABELS,
   MISSION_STATUS_LABELS,
   PAYMENT_STATUS_LABELS,
   PAYOUT_STATUS_LABELS,
+  PHYSICAL_CARD_STATUS_LABELS,
+  PRACTICAL_STATUS_LABELS,
   QUOTE_STATUS_LABELS,
   REQUEST_URGENCY_LABELS,
   SERVICE_REQUEST_STATUS_LABELS,
+  TRAINING_PROGRESS_STATUS_LABELS,
+  UNIFORM_ORDER_STATUS_LABELS,
   WORKER_PRESENCE_LABELS,
   WORKER_VERIFICATION_LABELS,
 } from "@/lib/constants";
 import type {
   AccountStatus,
+  BadgeStatus,
+  CertificationStatus,
   DisputePriority,
   DisputeStatus,
   EarningStatus,
+  EnrollmentStatus,
   InvoiceStatus,
   MissionPaymentStatus,
   MissionStatus,
   PaymentStatus,
   PayoutStatus,
+  PhysicalCardStatus,
+  PracticalStatus,
   QuoteStatus,
   RequestUrgency,
   ServiceRequestStatus,
+  TrainingProgressStatus,
+  UniformOrderStatus,
   WorkerDocumentStatus,
   WorkerPresenceStatus,
   WorkerVerificationStatus,
@@ -216,4 +230,90 @@ export function DisputeStatusBadge({ status }: { status: DisputeStatus }) {
 
 export function DisputePriorityBadge({ priority }: { priority: DisputePriority }) {
   return <Badge tone={disputePriorityTones[priority]}>{DISPUTE_PRIORITY_LABELS[priority]}</Badge>;
+}
+
+// ---------------------------------------------------------------------------
+// Phase 4 — académie, examens, certifications, badges, tenues
+// ---------------------------------------------------------------------------
+
+const enrollmentStatusTones: Record<EnrollmentStatus, BadgeTone> = {
+  enrolled: "slate",
+  in_progress: "blue",
+  completed: "green",
+  failed: "red",
+  cancelled: "slate",
+};
+
+const trainingProgressStatusTones: Record<TrainingProgressStatus, BadgeTone> = {
+  not_started: "slate",
+  in_progress: "blue",
+  completed: "green",
+};
+
+const practicalStatusTones: Record<PracticalStatus, BadgeTone> = {
+  pending: "amber",
+  passed: "green",
+  failed: "red",
+};
+
+const certificationStatusTones: Record<CertificationStatus, BadgeTone> = {
+  active: "green",
+  expired: "slate",
+  revoked: "red",
+};
+
+const badgeStatusTones: Record<BadgeStatus, BadgeTone> = {
+  pending: "amber",
+  active: "green",
+  suspended: "red",
+  expired: "slate",
+  revoked: "red",
+  lost: "slate",
+};
+
+const physicalCardStatusTones: Record<PhysicalCardStatus, BadgeTone> = {
+  digital_only: "slate",
+  physical_requested: "amber",
+  printing: "blue",
+  ready: "green",
+  delivered: "green",
+};
+
+const uniformOrderStatusTones: Record<UniformOrderStatus, BadgeTone> = {
+  pending: "amber",
+  confirmed: "blue",
+  preparing: "blue",
+  ready: "green",
+  delivered: "green",
+  cancelled: "red",
+};
+
+export function EnrollmentStatusBadge({ status }: { status: EnrollmentStatus }) {
+  return <Badge tone={enrollmentStatusTones[status]}>{ENROLLMENT_STATUS_LABELS[status]}</Badge>;
+}
+
+export function TrainingProgressStatusBadge({ status }: { status: TrainingProgressStatus }) {
+  return (
+    <Badge tone={trainingProgressStatusTones[status]}>{TRAINING_PROGRESS_STATUS_LABELS[status]}</Badge>
+  );
+}
+
+export function PracticalStatusBadge({ status }: { status: PracticalStatus }) {
+  return <Badge tone={practicalStatusTones[status]}>{PRACTICAL_STATUS_LABELS[status]}</Badge>;
+}
+
+export function CertificationStatusBadge({ status }: { status: CertificationStatus }) {
+  return <Badge tone={certificationStatusTones[status]}>{CERTIFICATION_STATUS_LABELS[status]}</Badge>;
+}
+
+export function BadgeStatusBadge({ status }: { status: BadgeStatus }) {
+  return <Badge tone={badgeStatusTones[status]}>{BADGE_STATUS_LABELS[status]}</Badge>;
+}
+
+export function PhysicalCardStatusBadge({ status }: { status: PhysicalCardStatus }) {
+  return <Badge tone={physicalCardStatusTones[status]}>{PHYSICAL_CARD_STATUS_LABELS[status]}</Badge>;
+}
+
+export function UniformOrderStatusBadge({ status }: { status: UniformOrderStatus }) {
+  return <Badge tone={uniformOrderStatusTones[status]}>{UNIFORM_ORDER_STATUS_LABELS[status]}</Badge>;
 }

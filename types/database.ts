@@ -91,7 +91,19 @@ export type NotificationType =
   | "new_review"
   | "dispute_opened"
   | "dispute_resolved"
-  | "evidence_requested";
+  | "evidence_requested"
+  | "training_enrolled"
+  | "training_started"
+  | "training_completed"
+  | "assessment_available"
+  | "assessment_passed"
+  | "assessment_failed"
+  | "certification_issued"
+  | "certification_expiring"
+  | "badge_issued"
+  | "badge_suspended"
+  | "badge_expiring"
+  | "uniform_order_ready";
 
 // ---------------------------------------------------------------------------
 // Phase 3 — tarification, paiements, revenus, avis, litiges
@@ -148,6 +160,39 @@ export type DisputePriority = "low" | "normal" | "high" | "urgent";
 export type EvidenceType = "photo" | "document" | "other";
 
 export type CommissionType = "percentage" | "fixed";
+
+// ---------------------------------------------------------------------------
+// Phase 4 — académie, examens, certifications, badges, tenues
+// ---------------------------------------------------------------------------
+
+export type DeliveryMode = "in_person" | "online" | "hybrid";
+
+export type EnrollmentStatus = "enrolled" | "in_progress" | "completed" | "failed" | "cancelled";
+
+export type TrainingProgressStatus = "not_started" | "in_progress" | "completed";
+
+export type QuestionType = "single_choice" | "multiple_choice" | "true_false" | "short_answer";
+
+export type PracticalStatus = "pending" | "passed" | "failed";
+
+export type CertificationStatus = "active" | "expired" | "revoked";
+
+export type BadgeStatus = "pending" | "active" | "suspended" | "expired" | "revoked" | "lost";
+
+export type PhysicalCardStatus =
+  | "digital_only"
+  | "physical_requested"
+  | "printing"
+  | "ready"
+  | "delivered";
+
+export type UniformOrderStatus =
+  | "pending"
+  | "confirmed"
+  | "preparing"
+  | "ready"
+  | "delivered"
+  | "cancelled";
 
 export interface Database {
   public: {
@@ -679,6 +724,338 @@ export interface Database {
         Update: Partial<Database["public"]["Tables"]["notifications"]["Row"]>;
         Relationships: [];
       };
+      certifications: {
+        Row: {
+          id: string;
+          title: string;
+          code: string;
+          description: string | null;
+          skill_id: string | null;
+          validity_months: number | null;
+          is_active: boolean;
+          created_at: string;
+        };
+        Insert: Partial<Database["public"]["Tables"]["certifications"]["Row"]> & {
+          title: string;
+          code: string;
+        };
+        Update: Partial<Database["public"]["Tables"]["certifications"]["Row"]>;
+        Relationships: [];
+      };
+      training_courses: {
+        Row: {
+          id: string;
+          title: string;
+          slug: string;
+          description: string | null;
+          category_id: string | null;
+          skill_id: string | null;
+          level: SkillLevel;
+          duration_hours: number | null;
+          delivery_mode: DeliveryMode;
+          certification_enabled: boolean;
+          certification_id: string | null;
+          passing_score: number | null;
+          is_active: boolean;
+          created_by: string | null;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: Partial<Database["public"]["Tables"]["training_courses"]["Row"]> & {
+          title: string;
+          slug: string;
+        };
+        Update: Partial<Database["public"]["Tables"]["training_courses"]["Row"]>;
+        Relationships: [];
+      };
+      training_modules: {
+        Row: {
+          id: string;
+          course_id: string;
+          title: string;
+          description: string | null;
+          position: number;
+          estimated_minutes: number | null;
+          content: string | null;
+          is_required: boolean;
+          created_at: string;
+        };
+        Insert: Partial<Database["public"]["Tables"]["training_modules"]["Row"]> & {
+          course_id: string;
+          title: string;
+        };
+        Update: Partial<Database["public"]["Tables"]["training_modules"]["Row"]>;
+        Relationships: [];
+      };
+      training_enrollments: {
+        Row: {
+          id: string;
+          course_id: string;
+          worker_id: string;
+          status: EnrollmentStatus;
+          enrolled_at: string;
+          started_at: string | null;
+          completed_at: string | null;
+          final_score: number | null;
+          certified_at: string | null;
+        };
+        Insert: Partial<Database["public"]["Tables"]["training_enrollments"]["Row"]> & {
+          course_id: string;
+          worker_id: string;
+        };
+        Update: Partial<Database["public"]["Tables"]["training_enrollments"]["Row"]>;
+        Relationships: [];
+      };
+      training_progress: {
+        Row: {
+          id: string;
+          enrollment_id: string;
+          module_id: string;
+          status: TrainingProgressStatus;
+          started_at: string | null;
+          completed_at: string | null;
+        };
+        Insert: Partial<Database["public"]["Tables"]["training_progress"]["Row"]> & {
+          enrollment_id: string;
+          module_id: string;
+        };
+        Update: Partial<Database["public"]["Tables"]["training_progress"]["Row"]>;
+        Relationships: [];
+      };
+      training_assessments: {
+        Row: {
+          id: string;
+          course_id: string;
+          title: string;
+          description: string | null;
+          passing_score: number;
+          max_attempts: number;
+          created_at: string;
+        };
+        Insert: Partial<Database["public"]["Tables"]["training_assessments"]["Row"]> & {
+          course_id: string;
+          title: string;
+          passing_score: number;
+        };
+        Update: Partial<Database["public"]["Tables"]["training_assessments"]["Row"]>;
+        Relationships: [];
+      };
+      training_questions: {
+        Row: {
+          id: string;
+          assessment_id: string;
+          question: string;
+          question_type: QuestionType;
+          position: number;
+          points: number;
+          created_at: string;
+        };
+        Insert: Partial<Database["public"]["Tables"]["training_questions"]["Row"]> & {
+          assessment_id: string;
+          question: string;
+        };
+        Update: Partial<Database["public"]["Tables"]["training_questions"]["Row"]>;
+        Relationships: [];
+      };
+      training_question_options: {
+        Row: {
+          id: string;
+          question_id: string;
+          label: string;
+          is_correct: boolean;
+          position: number;
+        };
+        Insert: Partial<Database["public"]["Tables"]["training_question_options"]["Row"]> & {
+          question_id: string;
+          label: string;
+        };
+        Update: Partial<Database["public"]["Tables"]["training_question_options"]["Row"]>;
+        Relationships: [];
+      };
+      training_attempts: {
+        Row: {
+          id: string;
+          assessment_id: string;
+          enrollment_id: string;
+          attempt_number: number;
+          score: number | null;
+          passed: boolean | null;
+          started_at: string;
+          submitted_at: string | null;
+          graded_at: string | null;
+        };
+        Insert: Partial<Database["public"]["Tables"]["training_attempts"]["Row"]> & {
+          assessment_id: string;
+          enrollment_id: string;
+          attempt_number: number;
+        };
+        Update: Partial<Database["public"]["Tables"]["training_attempts"]["Row"]>;
+        Relationships: [];
+      };
+      training_answers: {
+        Row: {
+          id: string;
+          attempt_id: string;
+          question_id: string;
+          answer_payload: Record<string, unknown>;
+          points_awarded: number;
+          is_correct: boolean | null;
+        };
+        Insert: Partial<Database["public"]["Tables"]["training_answers"]["Row"]> & {
+          attempt_id: string;
+          question_id: string;
+          answer_payload: Record<string, unknown>;
+        };
+        Update: Partial<Database["public"]["Tables"]["training_answers"]["Row"]>;
+        Relationships: [];
+      };
+      practical_assessments: {
+        Row: {
+          id: string;
+          enrollment_id: string;
+          assessor_profile_id: string | null;
+          status: PracticalStatus;
+          score: number | null;
+          notes: string | null;
+          assessed_at: string | null;
+          created_at: string;
+        };
+        Insert: Partial<Database["public"]["Tables"]["practical_assessments"]["Row"]> & {
+          enrollment_id: string;
+        };
+        Update: Partial<Database["public"]["Tables"]["practical_assessments"]["Row"]>;
+        Relationships: [];
+      };
+      training_assessors: {
+        Row: {
+          id: string;
+          profile_id: string;
+          course_id: string;
+          is_active: boolean;
+          created_at: string;
+        };
+        Insert: Partial<Database["public"]["Tables"]["training_assessors"]["Row"]> & {
+          profile_id: string;
+          course_id: string;
+        };
+        Update: Partial<Database["public"]["Tables"]["training_assessors"]["Row"]>;
+        Relationships: [];
+      };
+      worker_certifications: {
+        Row: {
+          id: string;
+          worker_id: string;
+          certification_id: string;
+          certificate_number: string;
+          issued_at: string;
+          expires_at: string | null;
+          status: CertificationStatus;
+          issued_by: string | null;
+          verification_token: string;
+          created_at: string;
+        };
+        Insert: Partial<Database["public"]["Tables"]["worker_certifications"]["Row"]> & {
+          worker_id: string;
+          certification_id: string;
+          certificate_number: string;
+          verification_token: string;
+        };
+        Update: Partial<Database["public"]["Tables"]["worker_certifications"]["Row"]>;
+        Relationships: [];
+      };
+      worker_badges: {
+        Row: {
+          id: string;
+          worker_id: string;
+          badge_number: string;
+          status: BadgeStatus;
+          issued_at: string | null;
+          expires_at: string | null;
+          issued_by: string | null;
+          verification_token: string;
+          photo_url: string | null;
+          physical_status: PhysicalCardStatus;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: Partial<Database["public"]["Tables"]["worker_badges"]["Row"]> & {
+          worker_id: string;
+          badge_number: string;
+          verification_token: string;
+        };
+        Update: Partial<Database["public"]["Tables"]["worker_badges"]["Row"]>;
+        Relationships: [];
+      };
+      badge_events: {
+        Row: {
+          id: string;
+          badge_id: string;
+          actor_profile_id: string | null;
+          action: string;
+          reason: string | null;
+          created_at: string;
+        };
+        Insert: Partial<Database["public"]["Tables"]["badge_events"]["Row"]> & {
+          badge_id: string;
+          action: string;
+        };
+        Update: Partial<Database["public"]["Tables"]["badge_events"]["Row"]>;
+        Relationships: [];
+      };
+      uniform_products: {
+        Row: {
+          id: string;
+          name: string;
+          description: string | null;
+          category: string | null;
+          price: number | null;
+          currency: string;
+          sizes: string[];
+          is_active: boolean;
+          created_at: string;
+        };
+        Insert: Partial<Database["public"]["Tables"]["uniform_products"]["Row"]> & {
+          name: string;
+        };
+        Update: Partial<Database["public"]["Tables"]["uniform_products"]["Row"]>;
+        Relationships: [];
+      };
+      uniform_orders: {
+        Row: {
+          id: string;
+          order_number: string;
+          worker_id: string;
+          status: UniformOrderStatus;
+          total_amount: number;
+          currency: string;
+          payment_status: PaymentStatus;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: Partial<Database["public"]["Tables"]["uniform_orders"]["Row"]> & {
+          order_number: string;
+          worker_id: string;
+        };
+        Update: Partial<Database["public"]["Tables"]["uniform_orders"]["Row"]>;
+        Relationships: [];
+      };
+      uniform_order_items: {
+        Row: {
+          id: string;
+          order_id: string;
+          product_id: string;
+          quantity: number;
+          size: string | null;
+          unit_price: number | null;
+        };
+        Insert: Partial<Database["public"]["Tables"]["uniform_order_items"]["Row"]> & {
+          order_id: string;
+          product_id: string;
+          quantity: number;
+        };
+        Update: Partial<Database["public"]["Tables"]["uniform_order_items"]["Row"]>;
+        Relationships: [];
+      };
     };
     Views: Record<string, never>;
     Functions: {
@@ -712,6 +1089,8 @@ export interface Database {
           distance_km: number | null;
           avg_rating: number | null;
           review_count: number;
+          has_active_badge: boolean;
+          has_matching_certification: boolean;
           score: number;
           created_at: string;
           total_count: number;
@@ -769,6 +1148,9 @@ export interface Database {
           missions_completed: number;
           avg_rating: number | null;
           review_count: number;
+          has_active_badge: boolean;
+          badge_number: string | null;
+          certifications: string[];
         }[];
       };
       create_quote: {
@@ -845,6 +1227,125 @@ export interface Database {
         };
         Returns: undefined;
       };
+      enroll_in_course: {
+        Args: { p_course_id: string };
+        Returns: string;
+      };
+      update_training_progress: {
+        Args: { p_enrollment_id: string; p_module_id: string; p_status: TrainingProgressStatus };
+        Returns: undefined;
+      };
+      get_assessment_questions: {
+        Args: { p_assessment_id: string };
+        Returns: {
+          question_id: string;
+          question: string;
+          question_type: QuestionType;
+          question_position: number;
+          points: number;
+          option_id: string | null;
+          option_label: string | null;
+          option_position: number | null;
+        }[];
+      };
+      start_assessment_attempt: {
+        Args: { p_assessment_id: string };
+        Returns: string;
+      };
+      submit_assessment_attempt: {
+        Args: { p_attempt_id: string; p_answers: unknown };
+        Returns: { score: number; passed: boolean }[];
+      };
+      record_practical_assessment: {
+        Args: {
+          p_enrollment_id: string;
+          p_status: PracticalStatus;
+          p_score?: number | null;
+          p_notes?: string | null;
+        };
+        Returns: string;
+      };
+      evaluate_certification_eligibility: {
+        Args: { p_worker_id: string; p_certification_id: string };
+        Returns: { eligible: boolean; reasons: string[] }[];
+      };
+      issue_certification: {
+        Args: { p_worker_id: string; p_certification_id: string };
+        Returns: string;
+      };
+      set_certification_status: {
+        Args: { p_worker_certification_id: string; p_status: CertificationStatus; p_reason?: string | null };
+        Returns: undefined;
+      };
+      evaluate_badge_eligibility: {
+        Args: { p_worker_id: string };
+        Returns: { eligible: boolean; reasons: string[] }[];
+      };
+      issue_badge: {
+        Args: { p_worker_id: string };
+        Returns: string;
+      };
+      set_badge_status: {
+        Args: { p_badge_id: string; p_status: BadgeStatus; p_reason?: string | null };
+        Returns: undefined;
+      };
+      set_badge_physical_status: {
+        Args: { p_badge_id: string; p_status: PhysicalCardStatus };
+        Returns: undefined;
+      };
+      refresh_expired_certifications: {
+        Args: Record<string, never>;
+        Returns: number;
+      };
+      refresh_expired_badges: {
+        Args: Record<string, never>;
+        Returns: number;
+      };
+      notify_expiring_certifications: {
+        Args: { p_days_ahead?: number };
+        Returns: number;
+      };
+      notify_expiring_badges: {
+        Args: { p_days_ahead?: number };
+        Returns: number;
+      };
+      create_uniform_order: {
+        Args: { p_items: unknown };
+        Returns: string;
+      };
+      update_uniform_order_status: {
+        Args: { p_order_id: string; p_status: UniformOrderStatus };
+        Returns: undefined;
+      };
+      record_uniform_payment: {
+        Args: { p_order_id: string; p_method: PaymentMethod; p_external_reference?: string | null };
+        Returns: undefined;
+      };
+      get_certificate_public: {
+        Args: { p_token: string };
+        Returns: {
+          first_name: string;
+          last_name: string;
+          certification_title: string;
+          certificate_number: string;
+          status: CertificationStatus;
+          issued_at: string;
+          expires_at: string | null;
+        }[];
+      };
+      get_badge_public: {
+        Args: { p_token: string };
+        Returns: {
+          first_name: string;
+          last_name: string;
+          photo_url: string | null;
+          professional_title: string | null;
+          badge_number: string;
+          status: BadgeStatus;
+          issued_at: string | null;
+          certifications: string[];
+        }[];
+      };
     };
     Enums: {
       user_role: UserRole;
@@ -874,6 +1375,15 @@ export interface Database {
       dispute_priority: DisputePriority;
       evidence_type: EvidenceType;
       commission_type: CommissionType;
+      delivery_mode: DeliveryMode;
+      enrollment_status: EnrollmentStatus;
+      training_progress_status: TrainingProgressStatus;
+      question_type: QuestionType;
+      practical_status: PracticalStatus;
+      certification_status: CertificationStatus;
+      badge_status: BadgeStatus;
+      physical_card_status: PhysicalCardStatus;
+      uniform_order_status: UniformOrderStatus;
     };
     CompositeTypes: Record<string, never>;
   };

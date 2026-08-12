@@ -1,19 +1,28 @@
 import type {
   AccountStatus,
+  BadgeStatus,
+  CertificationStatus,
+  DeliveryMode,
   DisputeCategory,
   DisputePriority,
   DisputeStatus,
   EarningStatus,
+  EnrollmentStatus,
   InvoiceStatus,
   MissionPaymentStatus,
   MissionStatus,
   PaymentMethod,
   PaymentStatus,
   PayoutStatus,
+  PhysicalCardStatus,
+  PracticalStatus,
+  QuestionType,
   QuoteStatus,
   RequestUrgency,
   ServiceRequestStatus,
   SkillLevel,
+  TrainingProgressStatus,
+  UniformOrderStatus,
   WorkerDocumentStatus,
   WorkerDocumentType,
   WorkerPresenceStatus,
@@ -182,6 +191,85 @@ export const DISPUTE_PRIORITY_LABELS: Record<DisputePriority, string> = {
   urgent: "Urgente",
 };
 
+// ---------------------------------------------------------------------------
+// Phase 4 — académie, examens, certifications, badges, tenues
+// ---------------------------------------------------------------------------
+
+export const DELIVERY_MODE_LABELS: Record<DeliveryMode, string> = {
+  in_person: "Présentiel",
+  online: "En ligne",
+  hybrid: "Hybride",
+};
+
+export const ENROLLMENT_STATUS_LABELS: Record<EnrollmentStatus, string> = {
+  enrolled: "Inscrit",
+  in_progress: "En cours",
+  completed: "Terminée",
+  failed: "Échouée",
+  cancelled: "Annulée",
+};
+
+export const TRAINING_PROGRESS_STATUS_LABELS: Record<TrainingProgressStatus, string> = {
+  not_started: "Non commencé",
+  in_progress: "En cours",
+  completed: "Terminé",
+};
+
+export const QUESTION_TYPE_LABELS: Record<QuestionType, string> = {
+  single_choice: "Choix unique",
+  multiple_choice: "Choix multiple",
+  true_false: "Vrai / Faux",
+  short_answer: "Réponse libre",
+};
+
+export const PRACTICAL_STATUS_LABELS: Record<PracticalStatus, string> = {
+  pending: "En attente",
+  passed: "Réussie",
+  failed: "Échouée",
+};
+
+export const CERTIFICATION_STATUS_LABELS: Record<CertificationStatus, string> = {
+  active: "Active",
+  expired: "Expirée",
+  revoked: "Révoquée",
+};
+
+export const BADGE_STATUS_LABELS: Record<BadgeStatus, string> = {
+  pending: "En attente",
+  active: "Actif",
+  suspended: "Suspendu",
+  expired: "Expiré",
+  revoked: "Révoqué",
+  lost: "Déclaré perdu",
+};
+
+export const PHYSICAL_CARD_STATUS_LABELS: Record<PhysicalCardStatus, string> = {
+  digital_only: "Numérique uniquement",
+  physical_requested: "Carte physique demandée",
+  printing: "En impression",
+  ready: "Prête",
+  delivered: "Livrée",
+};
+
+export const UNIFORM_ORDER_STATUS_LABELS: Record<UniformOrderStatus, string> = {
+  pending: "En attente",
+  confirmed: "Confirmée",
+  preparing: "En préparation",
+  ready: "Prête",
+  delivered: "Livrée",
+  cancelled: "Annulée",
+};
+
+/** Raisons d'inéligibilité renvoyées par evaluate_certification_eligibility / evaluate_badge_eligibility. */
+export const ELIGIBILITY_REASON_LABELS: Record<string, string> = {
+  worker_not_verified: "Le profil professionnel n'est pas encore vérifié.",
+  account_not_active: "Le compte n'est pas actif.",
+  no_course_configured: "Aucune formation n'est configurée pour cette certification.",
+  course_not_completed: "La formation associée n'est pas encore terminée.",
+  general_training_not_certified: "La formation générale NEYA n'est pas encore certifiée.",
+  badge_already_active: "Un badge actif ou suspendu existe déjà pour ce professionnel.",
+};
+
 export const WEEKDAY_LABELS = [
   "Dimanche",
   "Lundi",
@@ -216,9 +304,10 @@ export const WORKER_NAV_ITEMS = [
   { label: "Mes documents", href: "/worker/documents", enabled: true },
   { label: "Disponibilités", href: "/worker/disponibilites", enabled: true },
   { label: "Missions", href: "/worker/missions", enabled: true },
-  { label: "Formations", href: "/worker/formations", enabled: false },
-  { label: "Certifications", href: "/worker/certifications", enabled: false },
-  { label: "Mon badge", href: "/worker/badge", enabled: false },
+  { label: "Formations", href: "/worker/formations", enabled: true },
+  { label: "Certifications", href: "/worker/certifications", enabled: true },
+  { label: "Mon badge", href: "/worker/badge", enabled: true },
+  { label: "Tenues", href: "/worker/tenues", enabled: true },
   { label: "Revenus", href: "/worker/revenus", enabled: true },
   { label: "Évaluations", href: "/worker/evaluations", enabled: true },
   { label: "Litiges", href: "/worker/litiges", enabled: true },
@@ -249,9 +338,10 @@ export const ADMIN_NAV_ITEMS = [
   { label: "Catégories", href: "/admin/categories", enabled: true },
   { label: "Compétences", href: "/admin/competences", enabled: false },
   { label: "Missions", href: "/admin/missions", enabled: true },
-  { label: "Formations", href: "/admin/formations", enabled: false },
-  { label: "Certifications", href: "/admin/certifications", enabled: false },
-  { label: "Badges", href: "/admin/badges", enabled: false },
+  { label: "Formations", href: "/admin/formations", enabled: true },
+  { label: "Certifications", href: "/admin/certifications", enabled: true },
+  { label: "Badges", href: "/admin/badges", enabled: true },
+  { label: "Tenues", href: "/admin/tenues", enabled: true },
   { label: "Devis", href: "/admin/devis", enabled: true },
   { label: "Paiements", href: "/admin/paiements", enabled: true },
   { label: "Revenus", href: "/admin/revenus", enabled: true },

@@ -2,11 +2,15 @@ import type {
   AccountStatus,
   AssignmentResponse,
   AvailabilityStatus,
+  BadgeStatus,
+  CertificationStatus,
   CommissionType,
+  DeliveryMode,
   DisputeCategory,
   DisputePriority,
   DisputeStatus,
   EarningStatus,
+  EnrollmentStatus,
   EvidenceType,
   InvoiceStatus,
   MissionPaymentStatus,
@@ -15,11 +19,16 @@ import type {
   PaymentMethod,
   PaymentStatus,
   PayoutStatus,
+  PhysicalCardStatus,
+  PracticalStatus,
   PricingType,
+  QuestionType,
   QuoteStatus,
   RequestUrgency,
   ServiceRequestStatus,
   SkillLevel,
+  TrainingProgressStatus,
+  UniformOrderStatus,
   UserRole,
   WorkerDocumentStatus,
   WorkerDocumentType,
@@ -32,11 +41,15 @@ export type {
   AccountStatus,
   AssignmentResponse,
   AvailabilityStatus,
+  BadgeStatus,
+  CertificationStatus,
   CommissionType,
+  DeliveryMode,
   DisputeCategory,
   DisputePriority,
   DisputeStatus,
   EarningStatus,
+  EnrollmentStatus,
   EvidenceType,
   InvoiceStatus,
   MissionPaymentStatus,
@@ -45,11 +58,16 @@ export type {
   PaymentMethod,
   PaymentStatus,
   PayoutStatus,
+  PhysicalCardStatus,
+  PracticalStatus,
   PricingType,
+  QuestionType,
   QuoteStatus,
   RequestUrgency,
   ServiceRequestStatus,
   SkillLevel,
+  TrainingProgressStatus,
+  UniformOrderStatus,
   UserRole,
   WorkerDocumentStatus,
   WorkerDocumentType,
@@ -273,6 +291,8 @@ export interface WorkerSearchResult {
   distance_km: number | null;
   avg_rating: number | null;
   review_count: number;
+  has_active_badge: boolean;
+  has_matching_certification: boolean;
   score: number;
   created_at: string;
   total_count: number;
@@ -423,4 +443,249 @@ export interface WorkerPublicProfile {
   missions_completed: number;
   avg_rating: number | null;
   review_count: number;
+  has_active_badge: boolean;
+  badge_number: string | null;
+  certifications: string[];
+}
+
+// ---------------------------------------------------------------------------
+// Phase 4 — académie, examens, certifications, badges, tenues
+// ---------------------------------------------------------------------------
+
+export interface Certification {
+  id: string;
+  title: string;
+  code: string;
+  description: string | null;
+  skill_id: string | null;
+  validity_months: number | null;
+  is_active: boolean;
+  created_at: string;
+}
+
+export interface TrainingCourse {
+  id: string;
+  title: string;
+  slug: string;
+  description: string | null;
+  category_id: string | null;
+  skill_id: string | null;
+  level: SkillLevel;
+  duration_hours: number | null;
+  delivery_mode: DeliveryMode;
+  certification_enabled: boolean;
+  certification_id: string | null;
+  passing_score: number | null;
+  is_active: boolean;
+  created_by: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface TrainingModule {
+  id: string;
+  course_id: string;
+  title: string;
+  description: string | null;
+  position: number;
+  estimated_minutes: number | null;
+  content: string | null;
+  is_required: boolean;
+  created_at: string;
+}
+
+export interface TrainingEnrollment {
+  id: string;
+  course_id: string;
+  worker_id: string;
+  status: EnrollmentStatus;
+  enrolled_at: string;
+  started_at: string | null;
+  completed_at: string | null;
+  final_score: number | null;
+  certified_at: string | null;
+}
+
+export interface TrainingProgress {
+  id: string;
+  enrollment_id: string;
+  module_id: string;
+  status: TrainingProgressStatus;
+  started_at: string | null;
+  completed_at: string | null;
+}
+
+export interface TrainingAssessment {
+  id: string;
+  course_id: string;
+  title: string;
+  description: string | null;
+  passing_score: number;
+  max_attempts: number;
+  created_at: string;
+}
+
+export interface TrainingQuestion {
+  id: string;
+  assessment_id: string;
+  question: string;
+  question_type: QuestionType;
+  position: number;
+  points: number;
+  created_at: string;
+}
+
+export interface TrainingQuestionOption {
+  id: string;
+  question_id: string;
+  label: string;
+  is_correct: boolean;
+  position: number;
+}
+
+export interface TrainingAttempt {
+  id: string;
+  assessment_id: string;
+  enrollment_id: string;
+  attempt_number: number;
+  score: number | null;
+  passed: boolean | null;
+  started_at: string;
+  submitted_at: string | null;
+  graded_at: string | null;
+}
+
+export interface TrainingAnswer {
+  id: string;
+  attempt_id: string;
+  question_id: string;
+  answer_payload: Record<string, unknown>;
+  points_awarded: number;
+  is_correct: boolean | null;
+}
+
+export interface PracticalAssessment {
+  id: string;
+  enrollment_id: string;
+  assessor_profile_id: string | null;
+  status: PracticalStatus;
+  score: number | null;
+  notes: string | null;
+  assessed_at: string | null;
+  created_at: string;
+}
+
+export interface TrainingAssessor {
+  id: string;
+  profile_id: string;
+  course_id: string;
+  is_active: boolean;
+  created_at: string;
+}
+
+export interface WorkerCertification {
+  id: string;
+  worker_id: string;
+  certification_id: string;
+  certificate_number: string;
+  issued_at: string;
+  expires_at: string | null;
+  status: CertificationStatus;
+  issued_by: string | null;
+  verification_token: string;
+  created_at: string;
+}
+
+export interface WorkerBadge {
+  id: string;
+  worker_id: string;
+  badge_number: string;
+  status: BadgeStatus;
+  issued_at: string | null;
+  expires_at: string | null;
+  issued_by: string | null;
+  verification_token: string;
+  photo_url: string | null;
+  physical_status: PhysicalCardStatus;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface BadgeEvent {
+  id: string;
+  badge_id: string;
+  actor_profile_id: string | null;
+  action: string;
+  reason: string | null;
+  created_at: string;
+}
+
+export interface UniformProduct {
+  id: string;
+  name: string;
+  description: string | null;
+  category: string | null;
+  price: number | null;
+  currency: string;
+  sizes: string[];
+  is_active: boolean;
+  created_at: string;
+}
+
+export interface UniformOrder {
+  id: string;
+  order_number: string;
+  worker_id: string;
+  status: UniformOrderStatus;
+  total_amount: number;
+  currency: string;
+  payment_status: PaymentStatus;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface UniformOrderItem {
+  id: string;
+  order_id: string;
+  product_id: string;
+  quantity: number;
+  size: string | null;
+  unit_price: number | null;
+}
+
+export interface AssessmentQuestionPublic {
+  question_id: string;
+  question: string;
+  question_type: QuestionType;
+  question_position: number;
+  points: number;
+  option_id: string | null;
+  option_label: string | null;
+  option_position: number | null;
+}
+
+export interface EligibilityResult {
+  eligible: boolean;
+  reasons: string[];
+}
+
+export interface CertificatePublic {
+  first_name: string;
+  last_name: string;
+  certification_title: string;
+  certificate_number: string;
+  status: CertificationStatus;
+  issued_at: string;
+  expires_at: string | null;
+}
+
+export interface BadgePublic {
+  first_name: string;
+  last_name: string;
+  photo_url: string | null;
+  professional_title: string | null;
+  badge_number: string;
+  status: BadgeStatus;
+  issued_at: string | null;
+  certifications: string[];
 }
