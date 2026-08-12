@@ -31,8 +31,8 @@ export default async function WorkerUniformsPage() {
   return (
     <div className="space-y-8">
       <div>
-        <h1 className="text-xl font-semibold text-slate-900">Tenues NEYA</h1>
-        <p className="mt-1 text-sm text-slate-500">Commandez vos tenues professionnelles NEYA.</p>
+        <h1 className="text-xl font-semibold text-slate-900">Tenues NEYAM</h1>
+        <p className="mt-1 text-sm text-slate-500">Commandez vos tenues professionnelles NEYAM.</p>
       </div>
 
       <Card>

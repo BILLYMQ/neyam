@@ -1,5 +1,5 @@
 /**
- * Types de la base de données NEYA.
+ * Types de la base de données NEYAM.
  *
  * Écrits à la main pour refléter exactement les migrations SQL de
  * `supabase/migrations/`. Une fois le projet Supabase distant créé, ils
@@ -103,7 +103,8 @@ export type NotificationType =
   | "badge_issued"
   | "badge_suspended"
   | "badge_expiring"
-  | "uniform_order_ready";
+  | "uniform_order_ready"
+  | "message_received";
 
 // ---------------------------------------------------------------------------
 // Phase 3 — tarification, paiements, revenus, avis, litiges
@@ -193,6 +194,12 @@ export type UniformOrderStatus =
   | "ready"
   | "delivered"
   | "cancelled";
+
+// ---------------------------------------------------------------------------
+// Phase 5 — géolocalisation, messagerie, favoris, recherches, paramètres
+// ---------------------------------------------------------------------------
+
+export type LocationShareStatus = "active" | "stopped" | "expired";
 
 export interface Database {
   public: {
@@ -1056,6 +1063,153 @@ export interface Database {
         Update: Partial<Database["public"]["Tables"]["uniform_order_items"]["Row"]>;
         Relationships: [];
       };
+      worker_location_shares: {
+        Row: {
+          id: string;
+          worker_id: string;
+          mission_id: string;
+          latitude: number;
+          longitude: number;
+          status: LocationShareStatus;
+          started_at: string;
+          updated_at: string;
+          expires_at: string;
+        };
+        Insert: Partial<Database["public"]["Tables"]["worker_location_shares"]["Row"]> & {
+          worker_id: string;
+          mission_id: string;
+          latitude: number;
+          longitude: number;
+        };
+        Update: Partial<Database["public"]["Tables"]["worker_location_shares"]["Row"]>;
+        Relationships: [];
+      };
+      conversations: {
+        Row: {
+          id: string;
+          mission_id: string;
+          created_at: string;
+        };
+        Insert: Partial<Database["public"]["Tables"]["conversations"]["Row"]> & {
+          mission_id: string;
+        };
+        Update: Partial<Database["public"]["Tables"]["conversations"]["Row"]>;
+        Relationships: [];
+      };
+      conversation_participants: {
+        Row: {
+          conversation_id: string;
+          profile_id: string;
+          last_read_at: string | null;
+        };
+        Insert: Partial<Database["public"]["Tables"]["conversation_participants"]["Row"]> & {
+          conversation_id: string;
+          profile_id: string;
+        };
+        Update: Partial<Database["public"]["Tables"]["conversation_participants"]["Row"]>;
+        Relationships: [];
+      };
+      conversation_messages: {
+        Row: {
+          id: string;
+          conversation_id: string;
+          sender_profile_id: string;
+          body: string;
+          created_at: string;
+        };
+        Insert: Partial<Database["public"]["Tables"]["conversation_messages"]["Row"]> & {
+          conversation_id: string;
+          sender_profile_id: string;
+          body: string;
+        };
+        Update: Partial<Database["public"]["Tables"]["conversation_messages"]["Row"]>;
+        Relationships: [];
+      };
+      message_attachments: {
+        Row: {
+          id: string;
+          message_id: string;
+          storage_path: string;
+          file_name: string | null;
+          created_at: string;
+        };
+        Insert: Partial<Database["public"]["Tables"]["message_attachments"]["Row"]> & {
+          message_id: string;
+          storage_path: string;
+        };
+        Update: Partial<Database["public"]["Tables"]["message_attachments"]["Row"]>;
+        Relationships: [];
+      };
+      client_favorite_workers: {
+        Row: {
+          client_id: string;
+          worker_id: string;
+          created_at: string;
+        };
+        Insert: Partial<Database["public"]["Tables"]["client_favorite_workers"]["Row"]> & {
+          client_id: string;
+          worker_id: string;
+        };
+        Update: Partial<Database["public"]["Tables"]["client_favorite_workers"]["Row"]>;
+        Relationships: [];
+      };
+      saved_searches: {
+        Row: {
+          id: string;
+          profile_id: string;
+          name: string;
+          query: Record<string, unknown>;
+          created_at: string;
+        };
+        Insert: Partial<Database["public"]["Tables"]["saved_searches"]["Row"]> & {
+          profile_id: string;
+          name: string;
+        };
+        Update: Partial<Database["public"]["Tables"]["saved_searches"]["Row"]>;
+        Relationships: [];
+      };
+      login_history: {
+        Row: {
+          id: string;
+          profile_id: string;
+          user_agent: string | null;
+          created_at: string;
+        };
+        Insert: Partial<Database["public"]["Tables"]["login_history"]["Row"]> & {
+          profile_id: string;
+        };
+        Update: Partial<Database["public"]["Tables"]["login_history"]["Row"]>;
+        Relationships: [];
+      };
+      user_settings: {
+        Row: {
+          profile_id: string;
+          language: string;
+          notify_email: boolean;
+          notify_push: boolean;
+          privacy_show_phone: boolean;
+          updated_at: string;
+        };
+        Insert: Partial<Database["public"]["Tables"]["user_settings"]["Row"]> & {
+          profile_id: string;
+        };
+        Update: Partial<Database["public"]["Tables"]["user_settings"]["Row"]>;
+        Relationships: [];
+      };
+      platform_settings: {
+        Row: {
+          key: string;
+          value: unknown;
+          updated_at: string;
+          updated_by: string | null;
+        };
+        Insert: Partial<Database["public"]["Tables"]["platform_settings"]["Row"]> & {
+          key: string;
+          value: unknown;
+        };
+        Update: Partial<Database["public"]["Tables"]["platform_settings"]["Row"]>;
+        Relationships: [];
+      };
     };
     Views: Record<string, never>;
     Functions: {
@@ -1346,6 +1500,50 @@ export interface Database {
           certifications: string[];
         }[];
       };
+      start_location_share: {
+        Args: { p_mission_id: string; p_lat: number; p_lng: number };
+        Returns: string;
+      };
+      update_location_share: {
+        Args: { p_mission_id: string; p_lat: number; p_lng: number };
+        Returns: undefined;
+      };
+      stop_location_share: {
+        Args: { p_mission_id: string };
+        Returns: undefined;
+      };
+      get_mission_location: {
+        Args: { p_mission_id: string };
+        Returns: { latitude: number; longitude: number; updated_at: string }[];
+      };
+      expire_old_location_shares: {
+        Args: Record<string, never>;
+        Returns: number;
+      };
+      get_or_create_conversation: {
+        Args: { p_mission_id: string };
+        Returns: string;
+      };
+      send_message: {
+        Args: { p_conversation_id: string; p_body: string };
+        Returns: string;
+      };
+      mark_conversation_read: {
+        Args: { p_conversation_id: string };
+        Returns: undefined;
+      };
+      add_message_attachment: {
+        Args: { p_message_id: string; p_storage_path: string; p_file_name?: string | null };
+        Returns: string;
+      };
+      toggle_favorite_worker: {
+        Args: { p_worker_id: string; p_favorite: boolean };
+        Returns: undefined;
+      };
+      is_conversation_participant: {
+        Args: { p_conversation_id: string; p_profile_id: string };
+        Returns: boolean;
+      };
     };
     Enums: {
       user_role: UserRole;
@@ -1384,6 +1582,7 @@ export interface Database {
       badge_status: BadgeStatus;
       physical_card_status: PhysicalCardStatus;
       uniform_order_status: UniformOrderStatus;
+      location_share_status: LocationShareStatus;
     };
     CompositeTypes: Record<string, never>;
   };

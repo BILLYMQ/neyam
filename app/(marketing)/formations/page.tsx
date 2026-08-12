@@ -11,7 +11,7 @@ import type { ServiceCategory, TrainingCourse } from "@/types";
 
 export const metadata: Metadata = {
   title: "Formations",
-  description: "Les formations NEYA Academy pour développer vos compétences et vous faire certifier.",
+  description: "Les formations NEYAM Academy pour développer vos compétences et vous faire certifier.",
 };
 
 interface CourseWithCategory extends TrainingCourse {
@@ -32,9 +32,9 @@ export default async function FormationsPage() {
   return (
     <>
       <PageHero
-        eyebrow="NEYA Academy"
-        title="Développez vos compétences avec NEYA"
-        description="Suivez des formations, passez des examens et obtenez une certification NEYA reconnue sur votre profil professionnel. Seuls les professionnels connectés peuvent s'inscrire."
+        eyebrow="NEYAM Academy"
+        title="Développez vos compétences avec NEYAM"
+        description="Suivez des formations, passez des examens et obtenez une certification NEYAM reconnue sur votre profil professionnel. Seuls les professionnels connectés peuvent s'inscrire."
       />
 
       <section className="py-16">
@@ -42,7 +42,7 @@ export default async function FormationsPage() {
           {courses.length === 0 ? (
             <EmptyState
               title="Aucune formation disponible pour le moment."
-              description="Le programme de formations NEYA sera annoncé prochainement."
+              description="Le programme de formations NEYAM sera annoncé prochainement."
             />
           ) : (
             <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">

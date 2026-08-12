@@ -371,7 +371,7 @@ export async function setAssessorAction(
     .maybeSingle();
 
   if (!targetProfile) {
-    return { success: false, error: "Aucun profil NEYA ne correspond à cet e-mail." };
+    return { success: false, error: "Aucun profil NEYAM ne correspond à cet e-mail." };
   }
 
   const { error } = await supabase

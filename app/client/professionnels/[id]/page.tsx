@@ -72,11 +72,11 @@ export default async function ClientProfessionalProfilePage({
               <h1 className="text-xl font-semibold text-slate-900">{workerProfile.first_name}</h1>
               <VerificationStatusBadge status={workerProfile.verification_status} />
               {workerProfile.has_active_badge && (
-                <Badge tone="blue">🛡️ Badge NEYA vérifié</Badge>
+                <Badge tone="blue">🛡️ Badge NEYAM vérifié</Badge>
               )}
             </div>
             <p className="mt-1 text-sm text-slate-600">
-              {workerProfile.professional_title || "Professionnel NEYA"}
+              {workerProfile.professional_title || "Professionnel NEYAM"}
             </p>
             <p className="mt-1 text-xs text-slate-500">
               {workerProfile.city || "Ville non renseignée"}
@@ -154,7 +154,7 @@ export default async function ClientProfessionalProfilePage({
                 <div key={review.id} className="py-3 first:pt-0">
                   <div className="flex items-center justify-between gap-2">
                     <p className="text-sm font-medium text-slate-900">
-                      {review.reviewer ? review.reviewer.first_name : "Client NEYA"}
+                      {review.reviewer ? review.reviewer.first_name : "Client NEYAM"}
                     </p>
                     <StarRating rating={review.rating} />
                   </div>

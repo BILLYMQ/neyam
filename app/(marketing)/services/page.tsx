@@ -7,7 +7,7 @@ import type { ServiceCategory } from "@/types";
 
 export const metadata: Metadata = {
   title: "Services",
-  description: "Découvrez les grandes catégories de services proposées sur NEYA.",
+  description: "Découvrez les grandes catégories de services proposées sur NEYAM.",
 };
 
 export default async function ServicesPage() {
@@ -25,7 +25,7 @@ export default async function ServicesPage() {
       <PageHero
         eyebrow="Services"
         title="Un professionnel pour chaque besoin"
-        description="NEYA rassemble des travailleurs et professionnels vérifiés dans de nombreux domaines, pour les particuliers comme pour les entreprises."
+        description="NEYAM rassemble des travailleurs et professionnels vérifiés dans de nombreux domaines, pour les particuliers comme pour les entreprises."
       />
       <section className="py-16">
         <Container>

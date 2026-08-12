@@ -21,7 +21,7 @@ export default async function WorkerProfilePage() {
     <div>
       <h1 className="text-xl font-semibold text-slate-900">Mon profil</h1>
       <p className="mt-1 text-sm text-slate-500">
-        Ces informations seront visibles par l&apos;équipe NEYA et, une fois votre profil
+        Ces informations seront visibles par l&apos;équipe NEYAM et, une fois votre profil
         vérifié, par les clients potentiels.
       </p>
 

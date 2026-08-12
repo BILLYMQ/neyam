@@ -21,7 +21,7 @@ export function Hero() {
             Une compétence peut devenir une opportunité.
           </h1>
           <p className="mt-5 text-lg text-brand-100">
-            NEYA connecte les talents, professionnels, particuliers et entreprises pour
+            NEYAM connecte les talents, professionnels, particuliers et entreprises pour
             créer des opportunités de travail et faciliter l&apos;accès à des services
             fiables.
           </p>

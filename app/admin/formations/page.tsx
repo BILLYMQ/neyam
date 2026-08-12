@@ -33,7 +33,7 @@ export default async function AdminFormationsPage() {
     <div className="space-y-6">
       <div>
         <h1 className="text-xl font-semibold text-slate-900">Formations</h1>
-        <p className="mt-1 text-sm text-slate-500">NEYA Academy — gérez les formations, modules et examens.</p>
+        <p className="mt-1 text-sm text-slate-500">NEYAM Academy — gérez les formations, modules et examens.</p>
       </div>
 
       <div className="grid gap-6 lg:grid-cols-3">

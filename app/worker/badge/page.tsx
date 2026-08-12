@@ -3,6 +3,7 @@ import { createClient } from "@/lib/supabase/server";
 import { requireRole } from "@/lib/auth/session";
 import { Card, CardContent } from "@/components/ui/card";
 import { BadgeStatusBadge, PhysicalCardStatusBadge } from "@/components/ui/status-badge";
+import { Logo } from "@/components/ui/logo";
 import { generateQrCodeDataUrl } from "@/lib/qrcode";
 import { getSiteUrl } from "@/lib/site-url";
 import { ELIGIBILITY_REASON_LABELS } from "@/lib/constants";
@@ -45,14 +46,14 @@ export default async function WorkerBadgePage() {
       <div>
         <h1 className="text-xl font-semibold text-slate-900">Mon badge professionnel</h1>
         <p className="mt-1 text-sm text-slate-500">
-          Votre carte professionnelle numérique NEYA, vérifiable par QR Code.
+          Votre carte professionnelle numérique NEYAM, vérifiable par QR Code.
         </p>
       </div>
 
       {badge ? (
         <div className="mx-auto max-w-sm rounded-2xl border border-slate-200 bg-gradient-to-br from-brand-800 to-brand-950 p-6 text-white shadow-lg">
           <div className="flex items-center justify-between">
-            <span className="text-sm font-bold uppercase tracking-wide text-brand-200">NEYA</span>
+            <Logo theme="dark" size={24} />
             <BadgeStatusBadge status={badge.status} />
           </div>
 
@@ -69,13 +70,13 @@ export default async function WorkerBadgePage() {
               <p className="text-lg font-semibold">
                 {profile.first_name} {profile.last_name}
               </p>
-              <p className="text-sm text-brand-200">{worker.professional_title || "Professionnel NEYA"}</p>
+              <p className="text-sm text-brand-200">{worker.professional_title || "Professionnel NEYAM"}</p>
             </div>
           </div>
 
           <div className="mt-6 flex items-center justify-between text-sm">
             <div>
-              <p className="text-brand-300">Numéro NEYA</p>
+              <p className="text-brand-300">Numéro NEYAM</p>
               <p className="font-medium">{badge.badge_number}</p>
             </div>
             {badge.issued_at && (
@@ -96,7 +97,7 @@ export default async function WorkerBadgePage() {
       ) : (
         <Card>
           <CardContent className="text-center py-10">
-            <p className="text-sm font-medium text-slate-700">Vous n&apos;avez pas encore de badge NEYA.</p>
+            <p className="text-sm font-medium text-slate-700">Vous n&apos;avez pas encore de badge NEYAM.</p>
             <p className="mt-1 text-sm text-slate-500">
               Le badge est émis par un administrateur une fois toutes les conditions remplies.
             </p>
@@ -112,7 +113,7 @@ export default async function WorkerBadgePage() {
               {[
                 { key: "worker_not_verified", label: "Identité vérifiée" },
                 { key: "account_not_active", label: "Compte actif" },
-                { key: "general_training_not_certified", label: "Formation générale NEYA certifiée" },
+                { key: "general_training_not_certified", label: "Formation générale NEYAM certifiée" },
               ].map((item) => {
                 const failed = eligibility.reasons.includes(item.key);
                 return (

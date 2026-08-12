@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import { useState } from "react";
 import { Container } from "@/components/ui/container";
 import { ButtonLink } from "@/components/ui/button";
-import { APP_NAME } from "@/lib/constants";
+import { Logo } from "@/components/ui/logo";
 import { cn } from "@/lib/utils";
 
 const NAV_LINKS = [
@@ -25,11 +25,8 @@ export function SiteHeader() {
   return (
     <header className="sticky top-0 z-40 border-b border-slate-200 bg-white/90 backdrop-blur">
       <Container className="flex h-16 items-center justify-between">
-        <Link href="/" className="flex items-center gap-2 font-bold text-brand-800">
-          <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-brand-600 text-sm text-white">
-            N
-          </span>
-          <span className="text-lg tracking-tight">{APP_NAME}</span>
+        <Link href="/" aria-label="Accueil NEYAM">
+          <Logo size={32} />
         </Link>
 
         <nav className="hidden items-center gap-6 lg:flex">

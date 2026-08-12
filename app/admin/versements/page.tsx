@@ -27,11 +27,11 @@ export default async function AdminVersementsPage() {
   const [{ data: availableEarnings }, { data: payoutsData }] = await Promise.all([
     supabase
       .from("worker_earnings")
-      .select("worker_id, net_amount, worker:workers(*, profile:profiles(*))")
+      .select("worker_id, net_amount, worker:workers(*, profile:profiles!workers_profile_id_fkey(*))")
       .eq("status", "available"),
     supabase
       .from("worker_payouts")
-      .select("*, worker:workers(*, profile:profiles(*))")
+      .select("*, worker:workers(*, profile:profiles!workers_profile_id_fkey(*))")
       .order("created_at", { ascending: false })
       .limit(100),
   ]);
@@ -84,7 +84,7 @@ export default async function AdminVersementsPage() {
                       {row.worker.profile.first_name} {row.worker.profile.last_name}
                     </p>
                     <p className="mt-0.5 text-xs text-slate-500">
-                      {row.worker.professional_title || "Professionnel NEYA"}
+                      {row.worker.professional_title || "Professionnel NEYAM"}
                     </p>
                   </div>
                   <TriggerPayoutForm workerId={row.worker.id} availableAmount={row.net_amount} />

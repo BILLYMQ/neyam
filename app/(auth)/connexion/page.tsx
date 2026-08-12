@@ -19,7 +19,7 @@ export default async function ConnexionPage({
       <CardContent>
         <h1 className="text-xl font-semibold text-slate-900">Connexion</h1>
         <p className="mt-1 text-sm text-slate-500">
-          Accédez à votre espace NEYA.
+          Accédez à votre espace NEYAM.
         </p>
 
         <div className="mt-6">

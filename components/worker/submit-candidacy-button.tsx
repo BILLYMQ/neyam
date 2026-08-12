@@ -21,12 +21,12 @@ export function SubmitCandidacyButton() {
       {state?.success && (
         <Alert variant="success">
           Votre candidature a été soumise. Vous serez notifié après vérification par
-          l&apos;équipe NEYA.
+          l&apos;équipe NEYAM.
         </Alert>
       )}
       {!state?.success && (
         <SubmitButton pendingLabel="Envoi..." size="lg" className="w-full sm:w-auto">
-          Soumettre mon profil à NEYA
+          Soumettre mon profil à NEYAM
         </SubmitButton>
       )}
     </form>

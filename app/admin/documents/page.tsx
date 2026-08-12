@@ -29,7 +29,7 @@ export default async function AdminDocumentsPage({
   const supabase = await createClient();
   let query = supabase
     .from("worker_documents")
-    .select("*, worker:workers(*, profile:profiles(*))")
+    .select("*, worker:workers(*, profile:profiles!workers_profile_id_fkey(*))")
     .order("uploaded_at", { ascending: false });
 
   if (statut !== "all") {

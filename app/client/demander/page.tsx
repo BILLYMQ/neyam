@@ -22,7 +22,7 @@ export default async function ClientDemanderPage() {
       <div>
         <h1 className="text-xl font-semibold text-slate-900">Demander un service</h1>
         <p className="mt-1 text-sm text-slate-500">
-          Décrivez votre besoin, NEYA vous met en relation avec un professionnel vérifié.
+          Décrivez votre besoin, NEYAM vous met en relation avec un professionnel vérifié.
         </p>
       </div>
 

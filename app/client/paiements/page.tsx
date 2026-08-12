@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { requireRole } from "@/lib/auth/session";
 import { Card } from "@/components/ui/card";
@@ -44,7 +45,7 @@ export default async function ClientPaiementsPage() {
       <div>
         <h1 className="text-xl font-semibold text-slate-900">Paiements</h1>
         <p className="mt-1 text-sm text-slate-500">
-          Les paiements de vos missions sont enregistrés par NEYA une fois la mission terminée.
+          Les paiements de vos missions sont enregistrés par NEYAM une fois la mission terminée.
         </p>
       </div>
 
@@ -90,9 +91,10 @@ export default async function ClientPaiementsPage() {
           <Card>
             <div className="divide-y divide-slate-100">
               {invoices.map((invoice) => (
-                <div
+                <Link
                   key={invoice.id}
-                  className="flex flex-wrap items-center justify-between gap-3 px-5 py-4 sm:px-6"
+                  href={`/client/paiements/${invoice.id}`}
+                  className="flex flex-wrap items-center justify-between gap-3 px-5 py-4 hover:bg-slate-50 sm:px-6"
                 >
                   <div>
                     <p className="text-sm font-semibold text-slate-900">{invoice.invoice_number}</p>
@@ -107,7 +109,7 @@ export default async function ClientPaiementsPage() {
                     </span>
                     <InvoiceStatusBadge status={invoice.status} />
                   </div>
-                </div>
+                </Link>
               ))}
             </div>
           </Card>

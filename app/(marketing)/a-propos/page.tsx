@@ -5,7 +5,7 @@ import { APP_NAME, APP_TAGLINE } from "@/lib/constants";
 
 export const metadata: Metadata = {
   title: "À propos",
-  description: "Le projet NEYA : connecter les talents et les opportunités au Cameroun.",
+  description: "Le projet NEYAM : connecter les talents et les opportunités au Cameroun.",
 };
 
 export default function AProposPage() {

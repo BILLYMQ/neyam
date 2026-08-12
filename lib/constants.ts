@@ -29,8 +29,9 @@ import type {
   WorkerVerificationStatus,
 } from "@/types";
 
-export const APP_NAME = "NEYA";
-export const APP_TAGLINE = "Votre compétence. Votre opportunité.";
+export const APP_NAME = "NEYAM";
+export const APP_TAGLINE = "Votre talent, notre priorité.";
+export const APP_TAGLINE_SECONDARY = "Services • Confiance • Opportunités";
 export const APP_DESCRIPTION =
   "Plateforme camerounaise d'emploi, de compétences et de services à la demande.";
 
@@ -266,7 +267,7 @@ export const ELIGIBILITY_REASON_LABELS: Record<string, string> = {
   account_not_active: "Le compte n'est pas actif.",
   no_course_configured: "Aucune formation n'est configurée pour cette certification.",
   course_not_completed: "La formation associée n'est pas encore terminée.",
-  general_training_not_certified: "La formation générale NEYA n'est pas encore certifiée.",
+  general_training_not_certified: "La formation générale NEYAM n'est pas encore certifiée.",
   badge_already_active: "Un badge actif ou suspendu existe déjà pour ce professionnel.",
 };
 
@@ -303,7 +304,9 @@ export const WORKER_NAV_ITEMS = [
   { label: "Mes compétences", href: "/worker/competences", enabled: true },
   { label: "Mes documents", href: "/worker/documents", enabled: true },
   { label: "Disponibilités", href: "/worker/disponibilites", enabled: true },
+  { label: "Calendrier", href: "/worker/calendrier", enabled: true },
   { label: "Missions", href: "/worker/missions", enabled: true },
+  { label: "Messages", href: "/worker/messages", enabled: true },
   { label: "Formations", href: "/worker/formations", enabled: true },
   { label: "Certifications", href: "/worker/certifications", enabled: true },
   { label: "Mon badge", href: "/worker/badge", enabled: true },
@@ -312,24 +315,30 @@ export const WORKER_NAV_ITEMS = [
   { label: "Évaluations", href: "/worker/evaluations", enabled: true },
   { label: "Litiges", href: "/worker/litiges", enabled: true },
   { label: "Notifications", href: "/worker/notifications", enabled: true },
+  { label: "Paramètres", href: "/worker/parametres", enabled: true },
   { label: "Assistance", href: "/worker/assistance", enabled: false },
 ] as const;
 
 export const CLIENT_NAV_ITEMS = [
   { label: "Tableau de bord", href: "/client", enabled: true },
   { label: "Trouver un professionnel", href: "/client/trouver", enabled: true },
+  { label: "Mes favoris", href: "/client/favoris", enabled: true },
   { label: "Demander un service", href: "/client/demander", enabled: true },
   { label: "Mes demandes", href: "/client/demandes", enabled: true },
   { label: "Missions", href: "/client/missions", enabled: true },
+  { label: "Calendrier", href: "/client/calendrier", enabled: true },
   { label: "Paiements", href: "/client/paiements", enabled: true },
-  { label: "Messages", href: "/client/messages", enabled: false },
+  { label: "Messages", href: "/client/messages", enabled: true },
   { label: "Évaluations", href: "/client/evaluations", enabled: true },
   { label: "Litiges", href: "/client/litiges", enabled: true },
+  { label: "Notifications", href: "/client/notifications", enabled: true },
+  { label: "Paramètres", href: "/client/parametres", enabled: true },
   { label: "Assistance", href: "/client/assistance", enabled: false },
 ] as const;
 
 export const ADMIN_NAV_ITEMS = [
   { label: "Tableau de bord", href: "/admin", enabled: true },
+  { label: "Statistiques", href: "/admin/statistiques", enabled: true },
   { label: "Candidatures", href: "/admin/candidatures", enabled: true },
   { label: "Travailleurs", href: "/admin/travailleurs", enabled: true },
   { label: "Clients", href: "/admin/clients", enabled: false },
@@ -338,6 +347,7 @@ export const ADMIN_NAV_ITEMS = [
   { label: "Catégories", href: "/admin/categories", enabled: true },
   { label: "Compétences", href: "/admin/competences", enabled: false },
   { label: "Missions", href: "/admin/missions", enabled: true },
+  { label: "Calendrier", href: "/admin/calendrier", enabled: true },
   { label: "Formations", href: "/admin/formations", enabled: true },
   { label: "Certifications", href: "/admin/certifications", enabled: true },
   { label: "Badges", href: "/admin/badges", enabled: true },
@@ -347,6 +357,7 @@ export const ADMIN_NAV_ITEMS = [
   { label: "Revenus", href: "/admin/revenus", enabled: true },
   { label: "Versements", href: "/admin/versements", enabled: true },
   { label: "Incidents", href: "/admin/incidents", enabled: true },
-  { label: "Notifications", href: "/admin/notifications", enabled: false },
-  { label: "Paramètres", href: "/admin/parametres", enabled: false },
+  { label: "Historique", href: "/admin/historique", enabled: true },
+  { label: "Notifications", href: "/admin/notifications", enabled: true },
+  { label: "Paramètres", href: "/admin/parametres", enabled: true },
 ] as const;

@@ -26,7 +26,7 @@ export default async function AdminUniformsPage() {
     supabase.from("uniform_products").select("*").order("name"),
     supabase
       .from("uniform_orders")
-      .select("*, worker:workers(*, profile:profiles(*))")
+      .select("*, worker:workers(*, profile:profiles!workers_profile_id_fkey(*))")
       .order("created_at", { ascending: false }),
   ]);
 
@@ -36,7 +36,7 @@ export default async function AdminUniformsPage() {
   return (
     <div className="space-y-8">
       <div>
-        <h1 className="text-xl font-semibold text-slate-900">Tenues NEYA</h1>
+        <h1 className="text-xl font-semibold text-slate-900">Tenues NEYAM</h1>
         <p className="mt-1 text-sm text-slate-500">Gérez le catalogue et les commandes de tenues professionnelles.</p>
       </div>
 

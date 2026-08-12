@@ -58,7 +58,7 @@ export default async function WorkerRevenusPage() {
       <div>
         <h1 className="text-xl font-semibold text-slate-900">Revenus</h1>
         <p className="mt-1 text-sm text-slate-500">
-          Le versement de vos revenus disponibles est effectué administrativement par NEYA.
+          Le versement de vos revenus disponibles est effectué administrativement par NEYAM.
         </p>
       </div>
 
@@ -107,7 +107,7 @@ export default async function WorkerRevenusPage() {
                       {earning.mission?.request?.title || "Mission"}
                     </p>
                     <p className="mt-0.5 text-xs text-slate-500">
-                      Brut {formatXaf(earning.gross_amount)} · Commission NEYA {formatXaf(earning.neya_fee)} ·{" "}
+                      Brut {formatXaf(earning.gross_amount)} · Commission NEYAM {formatXaf(earning.neya_fee)} ·{" "}
                       {formatDate(earning.created_at)}
                     </p>
                   </div>

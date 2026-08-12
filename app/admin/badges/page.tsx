@@ -22,13 +22,13 @@ export default async function AdminBadgesPage() {
   const [{ data: badgesData }, { data: generalCertsData }] = await Promise.all([
     supabase
       .from("worker_badges")
-      .select("*, worker:workers(*, profile:profiles(*))")
+      .select("*, worker:workers(*, profile:profiles!workers_profile_id_fkey(*))")
       .order("created_at", { ascending: false }),
     supabase
       .from("worker_certifications")
-      .select("*, certification:certifications!inner(code), worker:workers(*, profile:profiles(*))")
+      .select("*, certification:certifications!inner(code), worker:workers(*, profile:profiles!workers_profile_id_fkey(*))")
       .eq("status", "active")
-      .eq("certification.code", "NEYA-GENERAL"),
+      .eq("certification.code", "NEYAM-GENERAL"),
   ]);
 
   const badges = (badgesData ?? []) as unknown as (WorkerBadge & { worker: WorkerWithProfile })[];
@@ -45,7 +45,7 @@ export default async function AdminBadgesPage() {
   return (
     <div className="space-y-8">
       <div>
-        <h1 className="text-xl font-semibold text-slate-900">Badges professionnels NEYA</h1>
+        <h1 className="text-xl font-semibold text-slate-900">Badges professionnels NEYAM</h1>
         <p className="mt-1 text-sm text-slate-500">
           Un badge n&apos;est jamais émis automatiquement — vérifiez l&apos;éligibilité avant émission.
         </p>
@@ -67,7 +67,7 @@ export default async function AdminBadgesPage() {
                       {cert.worker.profile.first_name} {cert.worker.profile.last_name}
                     </p>
                     <p className="mt-0.5 text-xs text-slate-500">
-                      {cert.worker.professional_title || "Professionnel NEYA"}
+                      {cert.worker.professional_title || "Professionnel NEYAM"}
                     </p>
                   </div>
                   <IssueBadgeButton workerId={cert.worker_id} />

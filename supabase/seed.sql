@@ -1,4 +1,4 @@
--- NEYA — Seed de développement local (exécuté par `supabase db reset`)
+-- NEYAM — Seed de développement local (exécuté par `supabase db reset`)
 -- ============================================================
 -- Les catégories professionnelles sont déjà créées par la migration
 -- 20260810120006_seed_service_categories.sql (présente dans tous les

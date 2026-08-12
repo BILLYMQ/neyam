@@ -16,7 +16,7 @@ const ROLE_CARDS: {
     role: "worker",
     title: "Je cherche du travail",
     description:
-      "Créez votre profil professionnel, déclarez vos compétences et soyez vérifié par NEYA.",
+      "Créez votre profil professionnel, déclarez vos compétences et soyez vérifié par NEYAM.",
   },
   {
     role: "client",

@@ -6,7 +6,7 @@ import { computeProfileCompletion } from "@/lib/workers/completion";
 import type { ActionResult, Profile, Worker, WorkerDocument, WorkerSkill } from "@/types";
 
 /**
- * Soumet la candidature du worker à NEYA. Revérifie systématiquement les
+ * Soumet la candidature du worker à NEYAM. Revérifie systématiquement les
  * conditions côté serveur (jamais uniquement côté UI) : informations
  * personnelles, titre professionnel, compétence principale, CV, pièce
  * d'identité. Le passage à verification_status='pending' est en plus

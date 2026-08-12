@@ -36,7 +36,7 @@ export default async function WorkerCertificationsPage() {
       <div>
         <h1 className="text-xl font-semibold text-slate-900">Certifications</h1>
         <p className="mt-1 text-sm text-slate-500">
-          Vos certifications NEYA obtenues après réussite d&apos;une formation.
+          Vos certifications NEYAM obtenues après réussite d&apos;une formation.
         </p>
       </div>
 

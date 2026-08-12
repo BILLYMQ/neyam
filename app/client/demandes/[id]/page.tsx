@@ -14,6 +14,8 @@ import { CancelRequestButton } from "@/components/client/cancel-request-button";
 import { QuoteResponseCard } from "@/components/client/quote-response-card";
 import { SubmitReviewForm } from "@/components/missions/submit-review-form";
 import { OpenDisputeForm } from "@/components/disputes/open-dispute-form";
+import { ConversationLaunchButton } from "@/components/messaging/conversation-launch-button";
+import { MissionLocationMap } from "@/components/client/mission-location-map";
 import { REQUEST_URGENCY_LABELS } from "@/lib/constants";
 import { formatXaf } from "@/lib/finance/commission";
 import { formatDate, getInitials } from "@/lib/utils";
@@ -59,7 +61,7 @@ export default async function ClientRequestDetailPage({
     supabase.from("service_request_images").select("*").eq("request_id", id),
     supabase
       .from("missions")
-      .select("*, worker:workers(*, profile:profiles(*))")
+      .select("*, worker:workers(*, profile:profiles!workers_profile_id_fkey(*))")
       .eq("request_id", id)
       .order("created_at", { ascending: false })
       .limit(1)
@@ -199,22 +201,36 @@ export default async function ClientRequestDetailPage({
             <CardContent>
               <h2 className="text-sm font-semibold text-slate-900">Professionnel</h2>
               {missionData?.worker ? (
-                <div className="mt-4 flex items-center gap-3">
-                  <div className="flex h-11 w-11 items-center justify-center rounded-full bg-brand-100 text-sm font-semibold text-brand-700">
-                    {getInitials(
-                      missionData.worker.profile.first_name,
-                      missionData.worker.profile.last_name,
-                    )}
+                <>
+                  <div className="mt-4 flex items-center gap-3">
+                    <div className="flex h-11 w-11 items-center justify-center rounded-full bg-brand-100 text-sm font-semibold text-brand-700">
+                      {getInitials(
+                        missionData.worker.profile.first_name,
+                        missionData.worker.profile.last_name,
+                      )}
+                    </div>
+                    <div>
+                      <p className="text-sm font-medium text-slate-900">
+                        {missionData.worker.profile.first_name} {missionData.worker.profile.last_name}
+                      </p>
+                      <p className="text-xs text-slate-500">
+                        {missionData.worker.professional_title || "Professionnel NEYAM"}
+                      </p>
+                    </div>
                   </div>
-                  <div>
-                    <p className="text-sm font-medium text-slate-900">
-                      {missionData.worker.profile.first_name} {missionData.worker.profile.last_name}
-                    </p>
-                    <p className="text-xs text-slate-500">
-                      {missionData.worker.professional_title || "Professionnel NEYA"}
-                    </p>
+                  <div className="mt-4">
+                    <ConversationLaunchButton missionId={missionData.id} basePath="/client/messages" />
                   </div>
-                </div>
+                  {["accepted", "on_the_way", "arrived", "working"].includes(missionData.status) && (
+                    <div className="mt-4">
+                      <p className="mb-2 text-xs font-medium text-slate-500">Position en direct</p>
+                      <MissionLocationMap
+                        missionId={missionData.id}
+                        workerName={`${missionData.worker.profile.first_name} ${missionData.worker.profile.last_name}`}
+                      />
+                    </div>
+                  )}
+                </>
               ) : (
                 <p className="mt-2 text-sm text-slate-500">
                   Aucun professionnel affecté pour le moment.

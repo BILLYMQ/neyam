@@ -3,6 +3,7 @@ import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { requireAdmin } from "@/lib/auth/session";
 import { Card, CardContent } from "@/components/ui/card";
+import { formatXaf } from "@/lib/finance/commission";
 import { formatDate } from "@/lib/utils";
 
 export const metadata: Metadata = { title: "Tableau de bord admin" };
@@ -19,6 +20,11 @@ export default async function AdminDashboardPage() {
     { count: pendingDocumentsCount },
     { count: pendingRequestsCount },
     { count: activeMissionsCount },
+    { count: activeBadgesCount },
+    { count: activeCertificationsCount },
+    { count: openDisputesCount },
+    { count: activeTrainingsCount },
+    { data: paidMissions },
     { data: recentLogs },
   ] = await Promise.all([
     supabase
@@ -43,12 +49,31 @@ export default async function AdminDashboardPage() {
       .from("missions")
       .select("id", { count: "exact", head: true })
       .in("status", ["assigned", "accepted", "on_the_way", "arrived", "working"]),
+    supabase.from("worker_badges").select("id", { count: "exact", head: true }).eq("status", "active"),
+    supabase
+      .from("worker_certifications")
+      .select("id", { count: "exact", head: true })
+      .eq("status", "active"),
+    supabase
+      .from("disputes")
+      .select("id", { count: "exact", head: true })
+      .in("status", ["open", "reviewing"]),
+    supabase
+      .from("training_enrollments")
+      .select("id", { count: "exact", head: true })
+      .in("status", ["enrolled", "in_progress"]),
+    supabase.from("missions").select("neya_fee").eq("payment_status", "paid"),
     supabase
       .from("audit_logs")
       .select("*")
       .order("created_at", { ascending: false })
       .limit(8),
   ]);
+
+  const totalRevenue = ((paidMissions ?? []) as { neya_fee: number | null }[]).reduce(
+    (sum, m) => sum + (m.neya_fee ?? 0),
+    0,
+  );
 
   const stats = [
     { label: "Demandes à traiter", value: pendingRequestsCount ?? 0, href: "/admin/demandes" },
@@ -58,16 +83,34 @@ export default async function AdminDashboardPage() {
     { label: "Documents en attente", value: pendingDocumentsCount ?? 0, href: "/admin/documents" },
     { label: "Total travailleurs", value: workersCount ?? 0, href: "/admin/travailleurs" },
     { label: "Total clients", value: clientsCount ?? 0, href: "/admin/clients" },
+    { label: "Litiges ouverts", value: openDisputesCount ?? 0, href: "/admin/incidents" },
+    { label: "Badges actifs", value: activeBadgesCount ?? 0, href: "/admin/badges" },
+    { label: "Certifications actives", value: activeCertificationsCount ?? 0, href: "/admin/certifications" },
+    { label: "Formations en cours", value: activeTrainingsCount ?? 0, href: "/admin/formations" },
   ];
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-xl font-semibold text-slate-900">
-          Bonjour, {profile.first_name || "administrateur"}
-        </h1>
-        <p className="mt-1 text-sm text-slate-500">Vue d&apos;ensemble de la plateforme NEYA.</p>
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h1 className="text-xl font-semibold text-slate-900">
+            Bonjour, {profile.first_name || "administrateur"}
+          </h1>
+          <p className="mt-1 text-sm text-slate-500">Vue d&apos;ensemble de la plateforme NEYAM.</p>
+        </div>
+        <Link href="/admin/statistiques" className="text-sm font-medium text-brand-600 hover:underline">
+          Voir les statistiques détaillées →
+        </Link>
       </div>
+
+      <Link href="/admin/revenus">
+        <Card className="transition-shadow hover:shadow-md">
+          <CardContent>
+            <p className="text-xs font-medium text-slate-500">Revenu total (commissions perçues)</p>
+            <p className="mt-1 text-2xl font-bold text-slate-900">{formatXaf(totalRevenue)}</p>
+          </CardContent>
+        </Card>
+      </Link>
 
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
         {stats.map((stat) => (

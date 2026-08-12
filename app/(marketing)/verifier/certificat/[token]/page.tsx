@@ -27,7 +27,7 @@ export default async function VerifyCertificatePage({
 
   return (
     <>
-      <PageHero eyebrow="Vérification" title="Vérifier un certificat NEYA" />
+      <PageHero eyebrow="Vérification" title="Vérifier un certificat NEYAM" />
       <section className="py-16">
         <Container className="max-w-lg">
           {!result ? (
@@ -35,7 +35,7 @@ export default async function VerifyCertificatePage({
               <CardContent className="text-center py-12">
                 <p className="text-lg font-semibold text-red-600">Certificat introuvable</p>
                 <p className="mt-2 text-sm text-slate-500">
-                  Ce lien ou ce QR Code ne correspond à aucun certificat NEYA valide.
+                  Ce lien ou ce QR Code ne correspond à aucun certificat NEYAM valide.
                 </p>
               </CardContent>
             </Card>

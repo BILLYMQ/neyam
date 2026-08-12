@@ -4,8 +4,8 @@ import { createClient } from "@/lib/supabase/server";
 import { requireRole } from "@/lib/auth/session";
 import { generateQrCodeDataUrl } from "@/lib/qrcode";
 import { getSiteUrl } from "@/lib/site-url";
-import { APP_NAME } from "@/lib/constants";
 import { PrintButton } from "@/components/ui/print-button";
+import { Logo } from "@/components/ui/logo";
 import { formatDate } from "@/lib/utils";
 import type { Certification, Profile, WorkerCertification } from "@/types";
 
@@ -32,7 +32,7 @@ export default async function WorkerCertificateDetailPage({
 
   const { data } = await supabase
     .from("worker_certifications")
-    .select("*, certification:certifications(*), worker:workers(profile:profiles(*))")
+    .select("*, certification:certifications(*), worker:workers(profile:profiles!workers_profile_id_fkey(*))")
     .eq("id", id)
     .eq("worker_id", worker.id)
     .single();
@@ -54,11 +54,8 @@ export default async function WorkerCertificateDetailPage({
       </div>
 
       <div className="mx-auto max-w-2xl rounded-2xl border-4 border-brand-700 bg-white p-10 text-center shadow-sm print:border-2 print:shadow-none">
-        <div className="flex items-center justify-center gap-2">
-          <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-brand-600 text-base font-bold text-white">
-            N
-          </span>
-          <span className="text-lg font-bold text-brand-900">{APP_NAME}</span>
+        <div className="flex items-center justify-center">
+          <Logo size={40} />
         </div>
 
         <p className="mt-8 text-sm uppercase tracking-wide text-slate-500">Certificat de réussite</p>

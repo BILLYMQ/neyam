@@ -59,7 +59,7 @@ export default async function WorkerFormationsPage() {
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <h1 className="text-xl font-semibold text-slate-900">Formations</h1>
-          <p className="mt-1 text-sm text-slate-500">NEYA Academy — suivez vos formations et votre progression.</p>
+          <p className="mt-1 text-sm text-slate-500">NEYAM Academy — suivez vos formations et votre progression.</p>
         </div>
         <ButtonLink href="/formations" variant="outline" size="sm">
           Voir toutes les formations
@@ -69,7 +69,7 @@ export default async function WorkerFormationsPage() {
       {enrollments.length === 0 ? (
         <EmptyState
           title="Aucune formation en cours."
-          description="Consultez le catalogue NEYA Academy pour vous inscrire à une formation."
+          description="Consultez le catalogue NEYAM Academy pour vous inscrire à une formation."
           action={<ButtonLink href="/formations">Voir les formations</ButtonLink>}
         />
       ) : (

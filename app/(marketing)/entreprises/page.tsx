@@ -6,7 +6,7 @@ import { Card, CardContent } from "@/components/ui/card";
 
 export const metadata: Metadata = {
   title: "Entreprises",
-  description: "NEYA accompagne les entreprises dans la recherche de professionnels vérifiés.",
+  description: "NEYAM accompagne les entreprises dans la recherche de professionnels vérifiés.",
 };
 
 const BENEFITS = [
@@ -30,11 +30,11 @@ export default function EntreprisesPage() {
       <PageHero
         eyebrow="Entreprises"
         title="Trouvez des professionnels fiables pour votre activité"
-        description="NEYA aide les entreprises camerounaises à identifier des talents vérifiés pour répondre à leurs besoins opérationnels."
+        description="NEYAM aide les entreprises camerounaises à identifier des talents vérifiés pour répondre à leurs besoins opérationnels."
       >
         <div className="mt-6">
           <ButtonLink href="/contact" variant="secondary" size="lg">
-            Contacter l&apos;équipe NEYA
+            Contacter l&apos;équipe NEYAM
           </ButtonLink>
         </div>
       </PageHero>
@@ -55,7 +55,7 @@ export default function EntreprisesPage() {
           <div className="mt-12 rounded-2xl border border-dashed border-slate-300 bg-slate-50 p-8 text-center">
             <p className="text-sm font-medium text-slate-700">
               La recherche de professionnels et la gestion de missions pour les entreprises
-              seront disponibles dans une prochaine phase de NEYA.
+              seront disponibles dans une prochaine phase de NEYAM.
             </p>
           </div>
         </Container>

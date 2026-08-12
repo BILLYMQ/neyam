@@ -1,6 +1,7 @@
 "use server";
 
 import { redirect } from "next/navigation";
+import { headers } from "next/headers";
 import { createClient } from "@/lib/supabase/server";
 import { getSiteUrl } from "@/lib/site-url";
 import {
@@ -104,6 +105,12 @@ export async function signInAction(
     .select("role")
     .eq("id", data.user.id)
     .single();
+
+  const requestHeaders = await headers();
+  await supabase.from("login_history").insert({
+    profile_id: data.user.id,
+    user_agent: requestHeaders.get("user-agent"),
+  });
 
   const nextParam = formData.get("next");
   const next =

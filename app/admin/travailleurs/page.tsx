@@ -19,7 +19,7 @@ export default async function AdminWorkersPage() {
 
   const { data } = await supabase
     .from("workers")
-    .select("*, profile:profiles(*)")
+    .select("*, profile:profiles!workers_profile_id_fkey(*)")
     .order("created_at", { ascending: false });
 
   const workers = (data ?? []) as unknown as WorkerWithProfile[];
@@ -29,7 +29,7 @@ export default async function AdminWorkersPage() {
       <div>
         <h1 className="text-xl font-semibold text-slate-900">Travailleurs</h1>
         <p className="mt-1 text-sm text-slate-500">
-          Ensemble des comptes travailleurs inscrits sur NEYA.
+          Ensemble des comptes travailleurs inscrits sur NEYAM.
         </p>
       </div>
 

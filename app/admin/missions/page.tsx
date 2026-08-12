@@ -1,15 +1,13 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { requireAdmin } from "@/lib/auth/session";
 import { Card, CardContent } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
-import { MissionStatusBadge } from "@/components/ui/status-badge";
 import { Select } from "@/components/ui/select";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
+import { MissionsMapView } from "@/components/admin/missions-map-view";
 import { MISSION_STATUS_LABELS } from "@/lib/constants";
-import { formatDate } from "@/lib/utils";
 import type { Mission, MissionStatus, Profile, ServiceRequest, Worker } from "@/types";
 
 export const metadata: Metadata = { title: "Missions" };
@@ -30,7 +28,7 @@ export default async function AdminMissionsPage({
   const supabase = await createClient();
   let query = supabase
     .from("missions")
-    .select("*, request:service_requests(*), worker:workers(*, profile:profiles(*))")
+    .select("*, request:service_requests(*), worker:workers(*, profile:profiles!workers_profile_id_fkey(*))")
     .order("assigned_at", { ascending: false });
 
   if (statut !== "all") {
@@ -81,29 +79,7 @@ export default async function AdminMissionsPage({
       {missions.length === 0 ? (
         <EmptyState title="Aucune mission ne correspond à ces filtres." />
       ) : (
-        <Card>
-          <div className="divide-y divide-slate-100">
-            {missions.map((mission) => (
-              <Link
-                key={mission.id}
-                href={`/admin/missions/${mission.id}`}
-                className="flex flex-wrap items-center justify-between gap-3 px-5 py-4 hover:bg-slate-50 sm:px-6"
-              >
-                <div>
-                  <p className="text-sm font-semibold text-slate-900">{mission.request?.title}</p>
-                  <p className="mt-0.5 text-xs text-slate-500">
-                    {mission.worker
-                      ? `${mission.worker.profile.first_name} ${mission.worker.profile.last_name}`
-                      : "Non affecté"}{" "}
-                    · {mission.request?.city || "Ville non renseignée"} ·{" "}
-                    {formatDate(mission.assigned_at)}
-                  </p>
-                </div>
-                <MissionStatusBadge status={mission.status} />
-              </Link>
-            ))}
-          </div>
-        </Card>
+        <MissionsMapView missions={missions} />
       )}
     </div>
   );

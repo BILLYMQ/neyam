@@ -31,7 +31,7 @@ export default async function VerifyBadgePage({
 
   return (
     <>
-      <PageHero eyebrow="Vérification" title="Vérifier un badge professionnel NEYA" />
+      <PageHero eyebrow="Vérification" title="Vérifier un badge professionnel NEYAM" />
       <section className="py-16">
         <Container className="max-w-lg">
           {!result ? (
@@ -39,7 +39,7 @@ export default async function VerifyBadgePage({
               <CardContent className="text-center py-12">
                 <p className="text-lg font-semibold text-red-600">Badge introuvable</p>
                 <p className="mt-2 text-sm text-slate-500">
-                  Ce lien ou ce QR Code ne correspond à aucun badge professionnel NEYA.
+                  Ce lien ou ce QR Code ne correspond à aucun badge professionnel NEYAM.
                 </p>
               </CardContent>
             </Card>
@@ -53,7 +53,7 @@ export default async function VerifyBadgePage({
                       : "text-center text-lg font-semibold text-red-600"
                   }
                 >
-                  {isValidBadge ? "Badge NEYA valide" : "Badge NEYA invalide, suspendu ou expiré"}
+                  {isValidBadge ? "Badge NEYAM valide" : "Badge NEYAM invalide, suspendu ou expiré"}
                 </p>
 
                 <div className="mt-6 flex items-center gap-4">
@@ -73,13 +73,13 @@ export default async function VerifyBadgePage({
                     <p className="text-base font-semibold text-slate-900">
                       {result.first_name} {result.last_name}
                     </p>
-                    <p className="text-sm text-slate-500">{result.professional_title || "Professionnel NEYA"}</p>
+                    <p className="text-sm text-slate-500">{result.professional_title || "Professionnel NEYAM"}</p>
                   </div>
                 </div>
 
                 <dl className="mt-6 space-y-3 text-sm">
                   <div className="flex items-center justify-between">
-                    <dt className="text-slate-500">Numéro NEYA</dt>
+                    <dt className="text-slate-500">Numéro NEYAM</dt>
                     <dd className="font-medium text-slate-900">{result.badge_number}</dd>
                   </div>
                   <div className="flex items-center justify-between">

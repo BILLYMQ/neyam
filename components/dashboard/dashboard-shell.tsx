@@ -4,8 +4,10 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState, type ReactNode } from "react";
 import { signOutAction } from "@/lib/actions/auth";
-import { APP_NAME } from "@/lib/constants";
+import { Logo } from "@/components/ui/logo";
+import { NotificationBell } from "@/components/notifications/notification-bell";
 import { cn, getInitials } from "@/lib/utils";
+import type { AppNotification } from "@/types";
 
 interface NavItem {
   label: string;
@@ -18,6 +20,9 @@ interface DashboardShellProps {
   roleLabel: string;
   firstName: string;
   lastName: string;
+  profileId: string;
+  notificationsHref: string;
+  initialNotifications: AppNotification[];
   children: ReactNode;
 }
 
@@ -26,6 +31,9 @@ export function DashboardShell({
   roleLabel,
   firstName,
   lastName,
+  profileId,
+  notificationsHref,
+  initialNotifications,
   children,
 }: DashboardShellProps) {
   const pathname = usePathname();
@@ -71,11 +79,8 @@ export function DashboardShell({
   return (
     <div className="flex min-h-screen bg-slate-50">
       <aside className="hidden w-64 flex-none flex-col border-r border-slate-200 bg-white lg:flex">
-        <div className="flex h-16 items-center gap-2 border-b border-slate-100 px-5 font-bold text-brand-800">
-          <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-brand-600 text-sm text-white">
-            N
-          </span>
-          {APP_NAME}
+        <div className="flex h-16 items-center border-b border-slate-100 px-5">
+          <Logo size={28} />
         </div>
         {nav}
       </aside>
@@ -87,11 +92,8 @@ export function DashboardShell({
             onClick={() => setMobileOpen(false)}
           />
           <aside className="relative flex h-full w-64 flex-col bg-white">
-            <div className="flex h-16 items-center gap-2 border-b border-slate-100 px-5 font-bold text-brand-800">
-              <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-brand-600 text-sm text-white">
-                N
-              </span>
-              {APP_NAME}
+            <div className="flex h-16 items-center border-b border-slate-100 px-5">
+              <Logo size={28} />
             </div>
             {nav}
           </aside>
@@ -115,6 +117,11 @@ export function DashboardShell({
           </div>
 
           <div className="flex items-center gap-3">
+            <NotificationBell
+              profileId={profileId}
+              notificationsHref={notificationsHref}
+              initialNotifications={initialNotifications}
+            />
             <div className="flex h-9 w-9 items-center justify-center rounded-full bg-brand-100 text-sm font-semibold text-brand-700">
               {getInitials(firstName, lastName)}
             </div>

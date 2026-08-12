@@ -24,7 +24,7 @@ export function WhyNeya() {
   return (
     <section className="py-20">
       <Container>
-        <SectionHeading eyebrow="Pourquoi NEYA" title="Une plateforme pensée pour la confiance" />
+        <SectionHeading eyebrow="Pourquoi NEYAM" title="Une plateforme pensée pour la confiance" />
         <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
           {REASONS.map((reason) => (
             <div key={reason.title} className="rounded-2xl border border-slate-200 p-6">

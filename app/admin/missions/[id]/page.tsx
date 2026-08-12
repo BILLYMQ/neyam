@@ -12,6 +12,7 @@ import {
 import { MissionTimeline } from "@/components/missions/mission-timeline";
 import { CancelMissionButton } from "@/components/admin/cancel-mission-button";
 import { RecordPaymentForm } from "@/components/admin/record-payment-form";
+import { ConversationLaunchButton } from "@/components/messaging/conversation-launch-button";
 import { getInitials } from "@/lib/utils";
 import { formatXaf } from "@/lib/finance/commission";
 import type { Mission, MissionEvent, Profile, ServiceRequest, Worker } from "@/types";
@@ -34,7 +35,7 @@ export default async function AdminMissionDetailPage({
 
   const { data: mission } = await supabase
     .from("missions")
-    .select("*, request:service_requests(*, client:profiles(*)), worker:workers(*, profile:profiles(*))")
+    .select("*, request:service_requests(*, client:profiles(*)), worker:workers(*, profile:profiles!workers_profile_id_fkey(*))")
     .eq("id", id)
     .single();
 
@@ -97,7 +98,7 @@ export default async function AdminMissionDetailPage({
                       {missionData.worker.profile.first_name} {missionData.worker.profile.last_name}
                     </p>
                     <p className="text-xs text-slate-500">
-                      {missionData.worker.professional_title || "Professionnel NEYA"}
+                      {missionData.worker.professional_title || "Professionnel NEYAM"}
                     </p>
                   </div>
                 </div>
@@ -129,7 +130,7 @@ export default async function AdminMissionDetailPage({
                     )}
                     {missionData.neya_fee !== null && (
                       <div className="flex items-center justify-between">
-                        <dt className="text-slate-500">Commission NEYA</dt>
+                        <dt className="text-slate-500">Commission NEYAM</dt>
                         <dd className="font-medium text-slate-900">
                           {formatXaf(missionData.neya_fee)}
                         </dd>
@@ -150,6 +151,22 @@ export default async function AdminMissionDetailPage({
                     suggestedAmount={missionData.quoted_amount}
                   />
                 )}
+              </CardContent>
+            </Card>
+          )}
+
+          {missionData.worker && (
+            <Card>
+              <CardContent>
+                <h2 className="mb-3 text-sm font-semibold text-slate-900">Messagerie</h2>
+                <p className="mb-3 text-xs text-slate-500">
+                  Consultez ou intervenez dans la conversation entre le client et le professionnel.
+                </p>
+                <ConversationLaunchButton
+                  missionId={missionData.id}
+                  basePath="/admin/messages"
+                  label="Ouvrir la conversation"
+                />
               </CardContent>
             </Card>
           )}

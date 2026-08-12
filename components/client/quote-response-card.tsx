@@ -2,6 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 import { respondToQuoteAction } from "@/lib/actions/quotes";
 import { Button } from "@/components/ui/button";
 import { Alert } from "@/components/ui/alert";
@@ -38,13 +39,19 @@ export function QuoteResponseCard({ quote }: { quote: Quote }) {
           {error}
         </Alert>
       )}
-      <div className="mt-4 flex gap-3">
+      <div className="mt-4 flex flex-wrap gap-3">
         <Button variant="primary" size="sm" onClick={() => respond(true)} disabled={isPending}>
           {isPending ? "..." : "Accepter le devis"}
         </Button>
         <Button variant="outline" size="sm" onClick={() => respond(false)} disabled={isPending}>
           {isPending ? "..." : "Refuser"}
         </Button>
+        <Link
+          href={`/client/devis/${quote.id}`}
+          className="inline-flex items-center text-sm font-medium text-brand-600 hover:underline"
+        >
+          Voir le document
+        </Link>
       </div>
     </div>
   );

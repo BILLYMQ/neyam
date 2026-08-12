@@ -74,7 +74,7 @@ export default async function FormationDetailPage({
 
   return (
     <>
-      <PageHero eyebrow="NEYA Academy" title={course.title} description={course.description ?? undefined} />
+      <PageHero eyebrow="NEYAM Academy" title={course.title} description={course.description ?? undefined} />
 
       <section className="py-16">
         <Container className="grid gap-6 lg:grid-cols-3">
@@ -116,7 +116,7 @@ export default async function FormationDetailPage({
                 </div>
               ) : profile.role !== "worker" ? (
                 <p className="text-sm text-slate-500">
-                  Seuls les professionnels peuvent s&apos;inscrire aux formations NEYA.
+                  Seuls les professionnels peuvent s&apos;inscrire aux formations NEYAM.
                 </p>
               ) : alreadyEnrolled ? (
                 <div className="space-y-3">

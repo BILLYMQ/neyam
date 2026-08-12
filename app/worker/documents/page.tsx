@@ -37,7 +37,7 @@ export default async function WorkerDocumentsPage() {
         <h1 className="text-xl font-semibold text-slate-900">Mes documents</h1>
         <p className="mt-1 text-sm text-slate-500">
           Vos documents sont privés : ils ne sont jamais accessibles publiquement et ne sont
-          consultables que par vous et l&apos;équipe NEYA chargée de la vérification.
+          consultables que par vous et l&apos;équipe NEYAM chargée de la vérification.
         </p>
       </div>
 

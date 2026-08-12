@@ -4,7 +4,7 @@
   --background: #ffffff;
   --foreground: #0f172a;
 
-  /* NEYA — bleu confiance / emploi */
+  /* NEYAM — navy officiel de la marque (identique à components/ui/logo.tsx) */
   --color-brand-50: #eef4ff;
   --color-brand-100: #dce8ff;
   --color-brand-200: #b8d0ff;
@@ -14,13 +14,13 @@
   --color-brand-600: #244cba;
   --color-brand-700: #1c3b93;
   --color-brand-800: #16306f;
-  --color-brand-900: #0f2050;
-  --color-brand-950: #0a1638;
+  --color-brand-900: #173568;
+  --color-brand-950: #0f2a5c;
 
-  /* Accent — opportunité */
-  --color-accent-400: #ffb648;
-  --color-accent-500: #f79a1e;
-  --color-accent-600: #dc7f0a;
+  /* Accent — or officiel de la marque (identique à components/ui/logo.tsx) */
+  --color-accent-400: #ffc35c;
+  --color-accent-500: #f5a623;
+  --color-accent-600: #d98c0f;
 }
 
 @theme inline {

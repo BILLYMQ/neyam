@@ -6,7 +6,7 @@ import { ContactForm } from "@/components/marketing/contact-form";
 
 export const metadata: Metadata = {
   title: "Contact",
-  description: "Contactez l'équipe NEYA.",
+  description: "Contactez l'équipe NEYAM.",
 };
 
 export default function ContactPage() {

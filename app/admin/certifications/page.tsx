@@ -26,7 +26,7 @@ export default async function AdminCertificationsPage() {
       <div>
         <h1 className="text-xl font-semibold text-slate-900">Certifications</h1>
         <p className="mt-1 text-sm text-slate-500">
-          Définitions de certifications NEYA — le lien avec une formation se fait depuis la fiche formation.
+          Définitions de certifications NEYAM — le lien avec une formation se fait depuis la fiche formation.
         </p>
       </div>
 

@@ -9,7 +9,7 @@ export function CtaSection() {
           Prêt à faire de votre compétence une opportunité ?
         </h2>
         <p className="max-w-xl text-brand-950/80">
-          Rejoignez NEYA dès aujourd&apos;hui, que vous cherchiez du travail ou un
+          Rejoignez NEYAM dès aujourd&apos;hui, que vous cherchiez du travail ou un
           professionnel de confiance.
         </p>
         <div className="flex flex-col gap-3 sm:flex-row">

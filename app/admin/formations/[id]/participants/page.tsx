@@ -33,7 +33,7 @@ export default async function AdminCourseParticipantsPage({
 
   const { data: enrollmentsData } = await supabase
     .from("training_enrollments")
-    .select("*, worker:workers(*, profile:profiles(*))")
+    .select("*, worker:workers(*, profile:profiles!workers_profile_id_fkey(*))")
     .eq("course_id", id)
     .order("enrolled_at", { ascending: false });
 

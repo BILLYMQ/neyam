@@ -13,6 +13,8 @@ import { MissionResponseForm } from "@/components/worker/mission-response-form";
 import { MissionProgressActions } from "@/components/worker/mission-progress-actions";
 import { SubmitReviewForm } from "@/components/missions/submit-review-form";
 import { OpenDisputeForm } from "@/components/disputes/open-dispute-form";
+import { ConversationLaunchButton } from "@/components/messaging/conversation-launch-button";
+import { LocationShareToggle } from "@/components/worker/location-share-toggle";
 import { REQUEST_URGENCY_LABELS } from "@/lib/constants";
 import { formatXaf } from "@/lib/finance/commission";
 import { formatDate } from "@/lib/utils";
@@ -195,12 +197,16 @@ export default async function WorkerMissionDetailPage({
           <Card className="h-fit">
             <CardContent>
               <h2 className="text-sm font-semibold text-slate-900">Actions</h2>
-              <div className="mt-4">
+              <div className="mt-4 space-y-4">
                 {missionData.status === "assigned" && (
                   <MissionResponseForm missionId={missionData.id} />
                 )}
                 {["accepted", "on_the_way", "arrived", "working"].includes(missionData.status) && (
-                  <MissionProgressActions missionId={missionData.id} currentStatus={missionData.status} />
+                  <>
+                    <MissionProgressActions missionId={missionData.id} currentStatus={missionData.status} />
+                    <ConversationLaunchButton missionId={missionData.id} basePath="/worker/messages" />
+                    <LocationShareToggle missionId={missionData.id} />
+                  </>
                 )}
                 {isCompleted && missionData.request?.client_id && (
                   <OpenDisputeForm

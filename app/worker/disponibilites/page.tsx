@@ -53,7 +53,7 @@ export default async function WorkerAvailabilityPage() {
           <CardContent>
             <h2 className="text-sm font-semibold text-slate-900">Statut actuel</h2>
             <p className="mt-1 text-xs text-slate-500">
-              Ce statut est utilisé par NEYA pour vous proposer des missions.
+              Ce statut est utilisé par NEYAM pour vous proposer des missions.
             </p>
             <div className="mt-4">
               <PresenceForm
@@ -85,7 +85,7 @@ export default async function WorkerAvailabilityPage() {
                 <div className="mt-4">
                   <EmptyState
                     title="Aucun créneau renseigné."
-                    description="Ajoutez vos créneaux habituels pour aider NEYA à mieux vous proposer des missions."
+                    description="Ajoutez vos créneaux habituels pour aider NEYAM à mieux vous proposer des missions."
                   />
                 </div>
               ) : (

@@ -21,7 +21,7 @@ export default async function InscriptionPage({
   return (
     <div className="flex w-full flex-col items-center">
       <div className="mb-8 text-center">
-        <h1 className="text-2xl font-bold text-slate-900">Créer un compte NEYA</h1>
+        <h1 className="text-2xl font-bold text-slate-900">Créer un compte NEYAM</h1>
         <p className="mt-2 text-sm text-slate-500">
           Choisissez le type de compte qui correspond à votre besoin.
         </p>

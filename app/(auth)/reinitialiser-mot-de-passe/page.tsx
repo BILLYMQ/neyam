@@ -12,7 +12,7 @@ export default function ReinitialiserMotDePassePage() {
       <CardContent>
         <h1 className="text-xl font-semibold text-slate-900">Nouveau mot de passe</h1>
         <p className="mt-1 text-sm text-slate-500">
-          Choisissez un nouveau mot de passe pour votre compte NEYA.
+          Choisissez un nouveau mot de passe pour votre compte NEYAM.
         </p>
 
         <div className="mt-6">

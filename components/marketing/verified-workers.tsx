@@ -17,7 +17,7 @@ export function VerifiedWorkers() {
             Professionnels vérifiés
           </p>
           <h2 className="mt-2 text-2xl font-bold tracking-tight sm:text-3xl">
-            Chaque professionnel NEYA passe par un contrôle avant d&apos;être visible
+            Chaque professionnel NEYAM passe par un contrôle avant d&apos;être visible
           </h2>
           <p className="mt-4 text-brand-100">
             Nous prenons la vérification au sérieux : aucun profil n&apos;est actif tant que

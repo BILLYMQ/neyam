@@ -29,7 +29,7 @@ export default async function AdminCandidaturesPage({
   const supabase = await createClient();
   let query = supabase
     .from("workers")
-    .select("*, profile:profiles(*)")
+    .select("*, profile:profiles!workers_profile_id_fkey(*)")
     .order("created_at", { ascending: false });
 
   if (statut !== "all") {

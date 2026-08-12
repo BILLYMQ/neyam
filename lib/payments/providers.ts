@@ -11,7 +11,7 @@
  * quelconque endpoint réseau, n'invente de contrat d'API, ni ne simule une
  * confirmation de paiement comme si elle provenait réellement d'Orange ou
  * de MTN. Tant que ce module n'est pas remplacé par une vraie implémentation
- * (avec les identifiants et contrats ci-dessous), NEYA fonctionne
+ * (avec les identifiants et contrats ci-dessous), NEYAM fonctionne
  * exclusivement en paiement enregistré administrativement : un
  * administrateur constate qu'un paiement a été reçu (espèces, dépôt
  * opérateur vérifié manuellement, virement) et l'enregistre via
@@ -42,11 +42,11 @@
  *      ("collection request") vers le numéro du client, avec un montant et
  *      une référence de transaction interne.
  *    - Le client confirme le paiement sur son téléphone (USSD ou
- *      application opérateur) — NEYA n'a aucun contrôle direct sur cette
+ *      application opérateur) — NEYAM n'a aucun contrôle direct sur cette
  *      étape.
  *
  * 5. Webhook de confirmation
- *    - L'opérateur notifie NEYA de manière asynchrone (webhook HTTP) une
+ *    - L'opérateur notifie NEYAM de manière asynchrone (webhook HTTP) une
  *      fois le paiement confirmé ou échoué. Il faudra :
  *      - Un endpoint public dédié (ex. `/api/webhooks/orange-money`),
  *        séparé du reste de l'API authentifiée.
@@ -72,7 +72,7 @@ export interface PaymentInitiationRequest {
   amount: number;
   /** Numéro de téléphone du payeur, format local camerounais. */
   payerPhone: string;
-  /** Référence de transaction interne NEYA (ex. numéro de paiement). */
+  /** Référence de transaction interne NEYAM (ex. numéro de paiement). */
   internalReference: string;
 }
 

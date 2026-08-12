@@ -6,7 +6,7 @@ import { CtaSection } from "@/components/marketing/cta-section";
 
 export const metadata: Metadata = {
   title: "Devenir professionnel",
-  description: "Comment fonctionne NEYA pour les travailleurs et professionnels.",
+  description: "Comment fonctionne NEYAM pour les travailleurs et professionnels.",
 };
 
 const STEPS = [
@@ -29,7 +29,7 @@ const STEPS = [
   },
   {
     title: "Soumettez votre candidature",
-    description: "Une fois votre profil complet, soumettez-le à l'équipe NEYA pour validation.",
+    description: "Une fois votre profil complet, soumettez-le à l'équipe NEYAM pour validation.",
   },
   {
     title: "Devenez visible",
@@ -43,7 +43,7 @@ export default function DevenirProfessionnelPage() {
       <PageHero
         eyebrow="Devenir professionnel"
         title="Transformez votre compétence en opportunité"
-        description="NEYA vous accompagne pour créer un profil professionnel solide, vérifié et visible auprès de particuliers et d'entreprises."
+        description="NEYAM vous accompagne pour créer un profil professionnel solide, vérifié et visible auprès de particuliers et d'entreprises."
       >
         <div className="mt-6">
           <ButtonLink href="/inscription?role=worker" variant="secondary" size="lg">

@@ -74,7 +74,7 @@ export function SignUpForm({ role }: { role: PublicSignupRole }) {
         <Checkbox name="acceptTerms" required className="mt-0.5" />
         <span>
           J&apos;accepte les conditions d&apos;utilisation et la politique de confidentialité de
-          NEYA.
+          NEYAM.
         </span>
       </label>
       {fieldError("acceptTerms") && (

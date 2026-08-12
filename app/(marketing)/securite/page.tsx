@@ -5,19 +5,19 @@ import { Card, CardContent } from "@/components/ui/card";
 
 export const metadata: Metadata = {
   title: "Sécurité",
-  description: "Comment NEYA protège l'identité, les données et les échanges de sa communauté.",
+  description: "Comment NEYAM protège l'identité, les données et les échanges de sa communauté.",
 };
 
 const PILLARS = [
   {
     title: "Identité vérifiée",
     description:
-      "Chaque professionnel doit soumettre une pièce d'identité, examinée par l'équipe NEYA avant validation.",
+      "Chaque professionnel doit soumettre une pièce d'identité, examinée par l'équipe NEYAM avant validation.",
   },
   {
     title: "Travailleurs validés",
     description:
-      "Un profil n'est visible et actif qu'après vérification complète par un administrateur NEYA.",
+      "Un profil n'est visible et actif qu'après vérification complète par un administrateur NEYAM.",
   },
   {
     title: "Système de signalement",
@@ -41,7 +41,7 @@ export default function SecuritePage() {
     <>
       <PageHero
         eyebrow="Sécurité"
-        title="La confiance est au cœur de NEYA"
+        title="La confiance est au cœur de NEYAM"
         description="Nous mettons en place plusieurs mécanismes pour protéger notre communauté et garantir des mises en relation fiables."
       />
 

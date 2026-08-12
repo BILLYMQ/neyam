@@ -1,5 +1,5 @@
 /**
- * Calcul de commission NEYA — miroir TypeScript pur de la fonction SQL
+ * Calcul de commission NEYAM — miroir TypeScript pur de la fonction SQL
  * `public.calculate_commission()` (supabase/migrations/20260812090006_phase3_functions.sql).
  *
  * Ce module ne fait AUCUN calcul autoritaire : la source de vérité reste la

@@ -13,6 +13,7 @@ import type {
   EnrollmentStatus,
   EvidenceType,
   InvoiceStatus,
+  LocationShareStatus,
   MissionPaymentStatus,
   MissionStatus,
   NotificationType,
@@ -52,6 +53,7 @@ export type {
   EnrollmentStatus,
   EvidenceType,
   InvoiceStatus,
+  LocationShareStatus,
   MissionPaymentStatus,
   MissionStatus,
   NotificationType,
@@ -253,6 +255,16 @@ export interface MissionAssignment {
   response: AssignmentResponse;
   responded_at: string | null;
   reason: string | null;
+}
+
+export interface AuditLog {
+  id: string;
+  actor_profile_id: string | null;
+  action: string;
+  entity_type: string;
+  entity_id: string | null;
+  metadata: Record<string, unknown>;
+  created_at: string;
 }
 
 export interface MissionEvent {
@@ -688,4 +700,91 @@ export interface BadgePublic {
   status: BadgeStatus;
   issued_at: string | null;
   certifications: string[];
+}
+
+// ---------------------------------------------------------------------------
+// Phase 5 — géolocalisation, messagerie, favoris, recherches, paramètres
+// ---------------------------------------------------------------------------
+
+export interface WorkerLocationShare {
+  id: string;
+  worker_id: string;
+  mission_id: string;
+  latitude: number;
+  longitude: number;
+  status: LocationShareStatus;
+  started_at: string;
+  updated_at: string;
+  expires_at: string;
+}
+
+export interface MissionLocation {
+  latitude: number;
+  longitude: number;
+  updated_at: string;
+}
+
+export interface AppConversation {
+  id: string;
+  mission_id: string;
+  created_at: string;
+}
+
+export interface ConversationParticipant {
+  conversation_id: string;
+  profile_id: string;
+  last_read_at: string | null;
+}
+
+export interface ConversationMessage {
+  id: string;
+  conversation_id: string;
+  sender_profile_id: string;
+  body: string;
+  created_at: string;
+}
+
+export interface MessageAttachment {
+  id: string;
+  message_id: string;
+  storage_path: string;
+  file_name: string | null;
+  created_at: string;
+}
+
+export interface ClientFavoriteWorker {
+  client_id: string;
+  worker_id: string;
+  created_at: string;
+}
+
+export interface SavedSearch {
+  id: string;
+  profile_id: string;
+  name: string;
+  query: Record<string, unknown>;
+  created_at: string;
+}
+
+export interface LoginHistoryEntry {
+  id: string;
+  profile_id: string;
+  user_agent: string | null;
+  created_at: string;
+}
+
+export interface UserSettingsRow {
+  profile_id: string;
+  language: string;
+  notify_email: boolean;
+  notify_push: boolean;
+  privacy_show_phone: boolean;
+  updated_at: string;
+}
+
+export interface PlatformSettingRow {
+  key: string;
+  value: unknown;
+  updated_at: string;
+  updated_by: string | null;
 }

@@ -36,7 +36,7 @@ export function MatchingResults({
                   <VerificationStatusBadge status={worker.verification_status} />
                 </div>
                 <p className="mt-0.5 text-sm text-slate-600">
-                  {worker.professional_title || worker.primary_skill_name || "Professionnel NEYA"}
+                  {worker.professional_title || worker.primary_skill_name || "Professionnel NEYAM"}
                 </p>
                 <p className="mt-1 text-xs text-slate-500">
                   {worker.city || "Ville non renseignée"}

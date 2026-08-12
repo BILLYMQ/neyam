@@ -7,15 +7,18 @@ import { Select } from "@/components/ui/select";
 import { Input } from "@/components/ui/input";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Button, ButtonLink } from "@/components/ui/button";
-import { WorkerSearchResults } from "@/components/client/worker-search-results";
+import { WorkersMapView } from "@/components/client/workers-map-view";
+import { SaveSearchButton } from "@/components/client/save-search-button";
+import { SavedSearchChip } from "@/components/client/saved-search-chip";
 import { CAMEROON_CITIES } from "@/lib/constants";
-import type { ServiceCategory, Skill, WorkerSearchResult } from "@/types";
+import type { SavedSearch, ServiceCategory, Skill, WorkerSearchResult } from "@/types";
 
 export const metadata: Metadata = { title: "Trouver un professionnel" };
 
 const PAGE_SIZE = 12;
 
 interface SearchParams {
+  q?: string;
   categorie?: string;
   competence?: string;
   ville?: string;
@@ -30,14 +33,22 @@ export default async function ClientTrouverPage({
 }: {
   searchParams: Promise<SearchParams>;
 }) {
-  await requireRole("client", "/client/trouver");
+  const profile = await requireRole("client", "/client/trouver");
   const params = await searchParams;
   const supabase = await createClient();
 
-  const [{ data: categories }, { data: skills }] = await Promise.all([
+  const [{ data: categories }, { data: skills }, { data: favorites }, { data: savedSearches }] = await Promise.all([
     supabase.from("service_categories").select("*").eq("is_active", true).order("name"),
     supabase.from("skills").select("*").eq("is_active", true).order("name"),
+    supabase.from("client_favorite_workers").select("worker_id").eq("client_id", profile.id),
+    supabase
+      .from("saved_searches")
+      .select("*")
+      .eq("profile_id", profile.id)
+      .order("created_at", { ascending: false }),
   ]);
+
+  const favoriteWorkerIds = new Set((favorites ?? []).map((f) => f.worker_id));
 
   const page = Math.max(1, Number(params.page) || 1);
   const offset = (page - 1) * PAGE_SIZE;
@@ -53,12 +64,22 @@ export default async function ClientTrouverPage({
     p_offset: offset,
   });
 
-  const workers = (results ?? []) as WorkerSearchResult[];
+  let workers = (results ?? []) as WorkerSearchResult[];
   const totalCount = workers[0]?.total_count ?? 0;
   const hasNextPage = offset + workers.length < totalCount;
 
+  const keyword = params.q?.trim().toLowerCase();
+  if (keyword) {
+    workers = workers.filter((worker) =>
+      [worker.first_name, worker.last_name, worker.professional_title, worker.primary_skill_name]
+        .filter(Boolean)
+        .some((field) => field!.toLowerCase().includes(keyword)),
+    );
+  }
+
   function pageHref(targetPage: number) {
     const sp = new URLSearchParams();
+    if (params.q) sp.set("q", params.q);
     if (params.categorie) sp.set("categorie", params.categorie);
     if (params.competence) sp.set("competence", params.competence);
     if (params.ville) sp.set("ville", params.ville);
@@ -74,13 +95,34 @@ export default async function ClientTrouverPage({
       <div>
         <h1 className="text-xl font-semibold text-slate-900">Trouver un professionnel</h1>
         <p className="mt-1 text-sm text-slate-500">
-          Recherchez parmi les professionnels vérifiés par NEYA.
+          Recherchez parmi les professionnels vérifiés par NEYAM.
         </p>
       </div>
+
+      {((savedSearches ?? []) as SavedSearch[]).length > 0 && (
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="text-xs font-medium text-slate-500">Recherches enregistrées :</span>
+          {((savedSearches ?? []) as SavedSearch[]).map((search) => {
+            const sp = new URLSearchParams(search.query as Record<string, string>);
+            return (
+              <SavedSearchChip
+                key={search.id}
+                id={search.id}
+                name={search.name}
+                href={`/client/trouver?${sp.toString()}`}
+              />
+            );
+          })}
+        </div>
+      )}
 
       <Card>
         <CardContent>
           <form method="GET" className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="sm:col-span-2 lg:col-span-4">
+              <label className="mb-1.5 block text-xs font-medium text-slate-600">Mot-clé</label>
+              <Input name="q" defaultValue={params.q ?? ""} placeholder="Nom, métier, compétence…" />
+            </div>
             <div>
               <label className="mb-1.5 block text-xs font-medium text-slate-600">Catégorie</label>
               <Select name="categorie" defaultValue={params.categorie ?? ""}>
@@ -148,11 +190,14 @@ export default async function ClientTrouverPage({
         />
       ) : (
         <>
-          <WorkerSearchResults results={workers} />
+          <WorkersMapView results={workers} favoriteWorkerIds={favoriteWorkerIds} />
           <div className="flex items-center justify-between">
-            <p className="text-xs text-slate-500">
-              {totalCount} professionnel(s) trouvé(s)
-            </p>
+            <div className="flex items-center gap-3">
+              <p className="text-xs text-slate-500">
+                {totalCount} professionnel(s) trouvé(s)
+              </p>
+              <SaveSearchButton query={params as Record<string, string>} />
+            </div>
             <div className="flex gap-2">
               {page > 1 && (
                 <ButtonLink href={pageHref(page - 1)} variant="outline" size="sm">

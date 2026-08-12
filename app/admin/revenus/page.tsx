@@ -22,7 +22,7 @@ export default async function AdminRevenusPage() {
 
   const { data } = await supabase
     .from("worker_earnings")
-    .select("*, mission:missions(request:service_requests(*)), worker:workers(*, profile:profiles(*))")
+    .select("*, mission:missions(request:service_requests(*)), worker:workers(*, profile:profiles!workers_profile_id_fkey(*))")
     .order("created_at", { ascending: false })
     .limit(200);
 

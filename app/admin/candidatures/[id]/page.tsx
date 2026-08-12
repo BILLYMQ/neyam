@@ -29,7 +29,7 @@ export default async function AdminCandidateDetailPage({
 
   const { data: worker } = await supabase
     .from("workers")
-    .select("*, profile:profiles(*)")
+    .select("*, profile:profiles!workers_profile_id_fkey(*)")
     .eq("id", id)
     .single();
 

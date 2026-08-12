@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Container } from "@/components/ui/container";
+import { Logo } from "@/components/ui/logo";
 import { APP_DESCRIPTION, APP_NAME } from "@/lib/constants";
 
 const COLUMNS = [
@@ -35,12 +36,7 @@ export function SiteFooter() {
       <Container className="py-12">
         <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-4">
           <div>
-            <div className="flex items-center gap-2 font-bold text-white">
-              <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-brand-600 text-sm">
-                N
-              </span>
-              <span className="text-lg tracking-tight">{APP_NAME}</span>
-            </div>
+            <Logo theme="dark" size={32} />
             <p className="mt-3 max-w-xs text-sm text-slate-400">{APP_DESCRIPTION}</p>
           </div>
 

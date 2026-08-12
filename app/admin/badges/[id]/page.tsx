@@ -26,7 +26,7 @@ export default async function AdminBadgeDetailPage({
 
   const { data } = await supabase
     .from("worker_badges")
-    .select("*, worker:workers(*, profile:profiles(*))")
+    .select("*, worker:workers(*, profile:profiles!workers_profile_id_fkey(*))")
     .eq("id", id)
     .single();
 

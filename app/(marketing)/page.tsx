@@ -16,7 +16,7 @@ export default function HomePage() {
       <VerifiedWorkers />
       <TeaserSection
         eyebrow="Formation & certification"
-        title="Des formations NEYA pour renforcer vos compétences"
+        title="Des formations NEYAM pour renforcer vos compétences"
         description="Bientôt disponible : des formations pratiques et des certifications reconnues pour progresser dans votre métier."
         href="/formations"
         cta="Découvrir les formations"
@@ -24,15 +24,15 @@ export default function HomePage() {
       <TeaserSection
         eyebrow="Entreprises"
         title="Trouvez des professionnels fiables pour votre activité"
-        description="NEYA accompagne aussi les entreprises dans la recherche de talents vérifiés pour leurs besoins ponctuels ou réguliers."
+        description="NEYAM accompagne aussi les entreprises dans la recherche de talents vérifiés pour leurs besoins ponctuels ou réguliers."
         href="/entreprises"
-        cta="NEYA pour les entreprises"
+        cta="NEYAM pour les entreprises"
         tone="dark"
       />
       <TeaserSection
         eyebrow="Sécurité"
         title="Vos données et vos documents sont protégés"
-        description="Identité vérifiée, documents privés, système de signalement : la sécurité est au cœur de NEYA."
+        description="Identité vérifiée, documents privés, système de signalement : la sécurité est au cœur de NEYAM."
         href="/securite"
         cta="En savoir plus sur la sécurité"
       />
