@@ -17,9 +17,9 @@ export default async function ConnexionPage({
   return (
     <Card className="w-full max-w-md">
       <CardContent>
-        <h1 className="text-xl font-semibold text-slate-900">Connexion</h1>
+        <h1 className="text-xl font-semibold text-slate-900">Bienvenue sur NEYAM</h1>
         <p className="mt-1 text-sm text-slate-500">
-          Accédez à votre espace NEYAM.
+          Accédez à votre espace professionnel ou client.
         </p>
 
         <div className="mt-6">

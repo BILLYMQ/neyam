@@ -2,8 +2,16 @@ import type { ReactNode } from "react";
 import { requireRole } from "@/lib/auth/session";
 import { createClient } from "@/lib/supabase/server";
 import { DashboardShell } from "@/components/dashboard/dashboard-shell";
-import { WORKER_NAV_ITEMS } from "@/lib/constants";
+import { WORKER_NAV_GROUPS } from "@/lib/constants";
 import type { AppNotification } from "@/types";
+
+const WORKER_BOTTOM_NAV = [
+  { label: "Accueil", href: "/worker", icon: "dashboard" },
+  { label: "Missions", href: "/worker/missions", icon: "missions" },
+  { label: "Disponibilité", href: "/worker/disponibilites", icon: "availability" },
+  { label: "Messages", href: "/worker/messages", icon: "messages" },
+  { label: "Profil", href: "/worker/profil", icon: "profile" },
+] as const;
 
 export default async function WorkerLayout({ children }: { children: ReactNode }) {
   const profile = await requireRole("worker", "/worker");
@@ -17,7 +25,8 @@ export default async function WorkerLayout({ children }: { children: ReactNode }
 
   return (
     <DashboardShell
-      navItems={WORKER_NAV_ITEMS}
+      navGroups={WORKER_NAV_GROUPS}
+      bottomNavItems={WORKER_BOTTOM_NAV}
       roleLabel="Espace travailleur"
       firstName={profile.first_name}
       lastName={profile.last_name}

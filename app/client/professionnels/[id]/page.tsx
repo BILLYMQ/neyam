@@ -5,6 +5,8 @@ import { requireRole } from "@/lib/auth/session";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { VerificationStatusBadge } from "@/components/ui/status-badge";
+import { ButtonLink } from "@/components/ui/button";
+import { FavoriteToggleButton } from "@/components/client/favorite-toggle-button";
 import { getInitials } from "@/lib/utils";
 import { formatDate } from "@/lib/utils";
 import type { Profile, Review, WorkerPublicProfile, WorkerSkillWithSkill } from "@/types";
@@ -29,7 +31,7 @@ export default async function ClientProfessionalProfilePage({
 }: {
   params: Promise<{ id: string }>;
 }) {
-  await requireRole("client", "/client/trouver");
+  const profile = await requireRole("client", "/client/trouver");
   const { id } = await params;
   const supabase = await createClient();
 
@@ -43,7 +45,7 @@ export default async function ClientProfessionalProfilePage({
     notFound();
   }
 
-  const [{ data: skillsData }, { data: reviewsData }] = await Promise.all([
+  const [{ data: skillsData }, { data: reviewsData }, { data: favoriteRow }] = await Promise.all([
     supabase
       .from("worker_skills")
       .select("*, skill:skills(*)")
@@ -55,6 +57,12 @@ export default async function ClientProfessionalProfilePage({
       .eq("reviewed_profile_id", workerProfile.profile_id)
       .order("created_at", { ascending: false })
       .limit(20),
+    supabase
+      .from("client_favorite_workers")
+      .select("worker_id")
+      .eq("client_id", profile.id)
+      .eq("worker_id", id)
+      .maybeSingle(),
   ]);
 
   const skills = (skillsData ?? []) as unknown as WorkerSkillWithSkill[];
@@ -100,6 +108,10 @@ export default async function ClientProfessionalProfilePage({
                 </span>
               )}
             </div>
+          </div>
+          <div className="flex flex-none items-center gap-2">
+            <FavoriteToggleButton workerId={id} initialFavorite={Boolean(favoriteRow)} className="static" />
+            <ButtonLink href="/client/demander">Demander ce professionnel</ButtonLink>
           </div>
         </CardContent>
       </Card>

@@ -1,17 +1,15 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { requireRole } from "@/lib/auth/session";
-import { Card } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
-import { MissionStatusBadge } from "@/components/ui/status-badge";
-import { formatDate } from "@/lib/utils";
-import type { Mission, ServiceRequest } from "@/types";
+import { MissionCard } from "@/components/missions/mission-card";
+import type { Mission, Profile, ServiceRequest, Worker } from "@/types";
 
 export const metadata: Metadata = { title: "Missions" };
 
 interface MissionWithRequest extends Mission {
   request: ServiceRequest;
+  worker: (Worker & { profile: Profile }) | null;
 }
 
 export default async function ClientMissionsPage() {
@@ -20,7 +18,7 @@ export default async function ClientMissionsPage() {
 
   const { data } = await supabase
     .from("missions")
-    .select("*, request:service_requests!inner(*)")
+    .select("*, request:service_requests!inner(*), worker:workers(*, profile:profiles!workers_profile_id_fkey(*))")
     .eq("request.client_id", profile.id)
     .order("assigned_at", { ascending: false });
 
@@ -38,25 +36,24 @@ export default async function ClientMissionsPage() {
       {missions.length === 0 ? (
         <EmptyState title="Aucune mission pour le moment." />
       ) : (
-        <Card>
-          <div className="divide-y divide-slate-100">
-            {missions.map((mission) => (
-              <Link
-                key={mission.id}
-                href={`/client/demandes/${mission.request_id}`}
-                className="flex flex-wrap items-center justify-between gap-3 px-5 py-4 hover:bg-slate-50 sm:px-6"
-              >
-                <div>
-                  <p className="text-sm font-semibold text-slate-900">{mission.request?.title}</p>
-                  <p className="mt-0.5 text-xs text-slate-500">
-                    Affectée le {formatDate(mission.assigned_at)}
-                  </p>
-                </div>
-                <MissionStatusBadge status={mission.status} />
-              </Link>
-            ))}
-          </div>
-        </Card>
+        <div className="grid gap-4 sm:grid-cols-2">
+          {missions.map((mission) => (
+            <MissionCard
+              key={mission.id}
+              href={`/client/demandes/${mission.request_id}`}
+              title={mission.request?.title ?? "Mission"}
+              city={mission.request?.city ?? null}
+              district={mission.request?.district}
+              date={mission.assigned_at}
+              price={mission.final_amount ?? mission.quoted_amount}
+              status={mission.status}
+              otherPartyName={
+                mission.worker ? `${mission.worker.profile.first_name} ${mission.worker.profile.last_name}` : null
+              }
+              otherPartyLabel="Professionnel"
+            />
+          ))}
+        </div>
       )}
     </div>
   );

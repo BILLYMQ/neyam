@@ -1,6 +1,7 @@
 import { createClient } from "@/lib/supabase/server";
 import { Container } from "@/components/ui/container";
 import { SectionHeading } from "@/components/marketing/section-heading";
+import { CategoryIcon } from "@/components/marketing/category-icon";
 import type { ServiceCategory } from "@/types";
 
 export async function CategoriesGrid() {
@@ -14,7 +15,7 @@ export async function CategoriesGrid() {
   const categories = (data ?? []) as ServiceCategory[];
 
   return (
-    <section className="bg-slate-50 py-20">
+    <section className="bg-neyam-surface py-20">
       <Container>
         <SectionHeading
           eyebrow="Catégories"
@@ -25,9 +26,15 @@ export async function CategoriesGrid() {
           {categories.map((category) => (
             <div
               key={category.id}
-              className="rounded-xl border border-slate-200 bg-white px-4 py-5 text-center shadow-sm transition-shadow hover:shadow-md"
+              className="rounded-2xl border border-neyam-border bg-white p-5 shadow-sm transition-shadow hover:shadow-md"
             >
-              <p className="text-sm font-medium text-slate-800">{category.name}</p>
+              <span className="flex h-10 w-10 items-center justify-center rounded-full bg-brand-50 text-brand-600">
+                <CategoryIcon slug={category.slug} />
+              </span>
+              <p className="mt-3 text-sm font-semibold text-neyam-text">{category.name}</p>
+              {category.description && (
+                <p className="mt-1 line-clamp-2 text-xs text-neyam-muted">{category.description}</p>
+              )}
             </div>
           ))}
         </div>

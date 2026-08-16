@@ -5,7 +5,11 @@ import { requireRole } from "@/lib/auth/session";
 import { computeProfileCompletion } from "@/lib/workers/completion";
 import { CompletionCard } from "@/components/worker/completion-card";
 import { Card, CardContent } from "@/components/ui/card";
+import { EmptyState } from "@/components/ui/empty-state";
 import { MissionStatusBadge, BadgeStatusBadge } from "@/components/ui/status-badge";
+import { QuickAvailabilityToggle } from "@/components/worker/quick-availability-toggle";
+import { QuickActions } from "@/components/dashboard/quick-actions";
+import { WORKER_PRESENCE_LABELS } from "@/lib/constants";
 import { formatXaf } from "@/lib/finance/commission";
 import { formatDate } from "@/lib/utils";
 import type {
@@ -15,8 +19,16 @@ import type {
   Worker,
   WorkerBadge,
   WorkerDocument,
+  WorkerPresenceStatus,
   WorkerSkill,
 } from "@/types";
+
+const WORKER_QUICK_ACTIONS = [
+  { label: "Voir mes missions", href: "/worker/missions", icon: "missions" },
+  { label: "Mes revenus", href: "/worker/revenus", icon: "revenue" },
+  { label: "Mes formations", href: "/worker/formations", icon: "academy" },
+  { label: "Mon badge", href: "/worker/badge", icon: "badge" },
+] as const;
 
 interface MissionWithRequest extends Mission {
   request: ServiceRequest;
@@ -42,21 +54,35 @@ export default async function WorkerDashboardPage() {
     );
   }
 
-  const [{ data: skills }, { data: documents }, { data: badge }, { count: certificationCount }, { data: earnings }, { data: upcomingMissions }] =
-    await Promise.all([
-      supabase.from("worker_skills").select("*").eq("worker_id", worker.id),
-      supabase.from("worker_documents").select("*").eq("worker_id", worker.id),
-      supabase.from("worker_badges").select("*").eq("worker_id", worker.id).maybeSingle(),
-      supabase.from("worker_certifications").select("id", { count: "exact", head: true }).eq("worker_id", worker.id).eq("status", "active"),
-      supabase.from("worker_earnings").select("net_amount, status"),
-      supabase
-        .from("missions")
-        .select("*, request:service_requests(*)")
-        .eq("worker_id", worker.id)
-        .in("status", ["assigned", "accepted", "on_the_way", "arrived", "working"])
-        .order("assigned_at", { ascending: true })
-        .limit(5),
-    ]);
+  const [
+    { data: skills },
+    { data: documents },
+    { data: badge },
+    { data: earnings },
+    { data: upcomingMissions },
+    { data: presence },
+    { data: ratingStats },
+    { count: missionsToday },
+  ] = await Promise.all([
+    supabase.from("worker_skills").select("*").eq("worker_id", worker.id),
+    supabase.from("worker_documents").select("*").eq("worker_id", worker.id),
+    supabase.from("worker_badges").select("*").eq("worker_id", worker.id).maybeSingle(),
+    supabase.from("worker_earnings").select("net_amount, status"),
+    supabase
+      .from("missions")
+      .select("*, request:service_requests(*)")
+      .eq("worker_id", worker.id)
+      .in("status", ["assigned", "accepted", "on_the_way", "arrived", "working"])
+      .order("assigned_at", { ascending: true })
+      .limit(5),
+    supabase.from("worker_presence").select("status").eq("worker_id", worker.id).maybeSingle(),
+    supabase.rpc("worker_rating_stats", { p_worker_id: worker.id }),
+    supabase
+      .from("missions")
+      .select("id", { count: "exact", head: true })
+      .eq("worker_id", worker.id)
+      .eq("status", "working"),
+  ]);
 
   const completion = computeProfileCompletion({
     profile: profile as Profile,
@@ -70,19 +96,37 @@ export default async function WorkerDashboardPage() {
     .reduce((sum, e) => sum + e.net_amount, 0);
   const badgeData = badge as WorkerBadge | null;
   const missions = (upcomingMissions ?? []) as unknown as MissionWithRequest[];
+  const presenceStatus = (presence?.status as WorkerPresenceStatus | undefined) ?? "unavailable";
+  const rating = ratingStats?.[0] as { avg_rating: number | null; review_count: number } | undefined;
+
+  const subtext =
+    (missionsToday ?? 0) > 0
+      ? `Vous avez ${missionsToday} mission${(missionsToday ?? 0) > 1 ? "s" : ""} en cours aujourd'hui.`
+      : presenceStatus === "available_now"
+        ? "Vous êtes disponible : vous pouvez recevoir de nouvelles opportunités."
+        : "Activez votre disponibilité pour recevoir de nouvelles opportunités.";
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-xl font-semibold text-slate-900">
-          Bonjour, {profile.first_name || "travailleur"}
-        </h1>
-        <p className="mt-1 text-sm text-slate-500">
-          Voici l&apos;état d&apos;avancement de votre profil professionnel NEYAM.
-        </p>
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h1 className="text-xl font-semibold text-slate-900">
+            Bonjour, {profile.first_name || "travailleur"}
+          </h1>
+          <p className="mt-1 text-sm text-slate-500">{subtext}</p>
+        </div>
+        <QuickAvailabilityToggle currentStatus={presenceStatus} />
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <QuickActions actions={WORKER_QUICK_ACTIONS} />
+
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+        <Card className="h-full">
+          <CardContent>
+            <p className="text-xs font-medium text-slate-500">Disponibilité</p>
+            <p className="mt-1 text-sm font-semibold text-slate-900">{WORKER_PRESENCE_LABELS[presenceStatus]}</p>
+          </CardContent>
+        </Card>
         <Link href="/worker/revenus">
           <Card className="h-full transition-shadow hover:shadow-md">
             <CardContent>
@@ -91,14 +135,23 @@ export default async function WorkerDashboardPage() {
             </CardContent>
           </Card>
         </Link>
-        <Link href="/worker/certifications">
-          <Card className="h-full transition-shadow hover:shadow-md">
-            <CardContent>
-              <p className="text-xs font-medium text-slate-500">Certifications actives</p>
-              <p className="mt-1 text-xl font-semibold text-slate-900">{certificationCount}</p>
-            </CardContent>
-          </Card>
-        </Link>
+        <Card className="h-full">
+          <CardContent>
+            <p className="text-xs font-medium text-slate-500">Note moyenne</p>
+            <p className="mt-1 text-xl font-semibold text-slate-900">
+              {rating?.review_count ? `★ ${(rating.avg_rating ?? 0).toFixed(1)}` : "—"}
+            </p>
+            {rating?.review_count ? (
+              <p className="text-xs text-slate-400">{rating.review_count} avis</p>
+            ) : null}
+          </CardContent>
+        </Card>
+        <Card className="h-full">
+          <CardContent>
+            <p className="text-xs font-medium text-slate-500">Missions aujourd&apos;hui</p>
+            <p className="mt-1 text-xl font-semibold text-slate-900">{missionsToday ?? 0}</p>
+          </CardContent>
+        </Card>
         <Link href="/worker/badge">
           <Card className="h-full transition-shadow hover:shadow-md">
             <CardContent>
@@ -106,14 +159,6 @@ export default async function WorkerDashboardPage() {
               <div className="mt-1.5">
                 {badgeData ? <BadgeStatusBadge status={badgeData.status} /> : <span className="text-sm text-slate-400">Aucun</span>}
               </div>
-            </CardContent>
-          </Card>
-        </Link>
-        <Link href="/worker/disponibilites">
-          <Card className="h-full transition-shadow hover:shadow-md">
-            <CardContent>
-              <p className="text-xs font-medium text-slate-500">Missions à venir</p>
-              <p className="mt-1 text-xl font-semibold text-slate-900">{missions.length}</p>
             </CardContent>
           </Card>
         </Link>
@@ -132,7 +177,19 @@ export default async function WorkerDashboardPage() {
                 </Link>
               </div>
               {missions.length === 0 ? (
-                <p className="text-sm text-slate-500">Aucune mission à venir pour le moment.</p>
+                <EmptyState
+                  title="Vous n'avez aucune mission pour le moment."
+                  description={
+                    presenceStatus === "available_now"
+                      ? "Vous êtes disponible : les nouvelles opportunités apparaîtront ici."
+                      : "Activez votre disponibilité pour recevoir de nouvelles opportunités."
+                  }
+                  action={
+                    presenceStatus !== "available_now" ? (
+                      <QuickAvailabilityToggle currentStatus={presenceStatus} />
+                    ) : undefined
+                  }
+                />
               ) : (
                 <div className="divide-y divide-slate-100">
                   {missions.map((mission) => (

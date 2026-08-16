@@ -6,17 +6,15 @@ import { useState, type ReactNode } from "react";
 import { signOutAction } from "@/lib/actions/auth";
 import { Logo } from "@/components/ui/logo";
 import { NotificationBell } from "@/components/notifications/notification-bell";
+import { NavIcon } from "@/components/dashboard/nav-icon";
+import { BottomNav, type BottomNavItem } from "@/components/dashboard/bottom-nav";
 import { cn, getInitials } from "@/lib/utils";
 import type { AppNotification } from "@/types";
-
-interface NavItem {
-  label: string;
-  href: string;
-  enabled: boolean;
-}
+import type { NavGroup } from "@/lib/constants";
 
 interface DashboardShellProps {
-  navItems: readonly NavItem[];
+  navGroups: readonly NavGroup[];
+  bottomNavItems?: readonly BottomNavItem[];
   roleLabel: string;
   firstName: string;
   lastName: string;
@@ -27,7 +25,8 @@ interface DashboardShellProps {
 }
 
 export function DashboardShell({
-  navItems,
+  navGroups,
+  bottomNavItems,
   roleLabel,
   firstName,
   lastName,
@@ -40,45 +39,58 @@ export function DashboardShell({
   const [mobileOpen, setMobileOpen] = useState(false);
 
   const nav = (
-    <nav className="flex-1 space-y-1 overflow-y-auto px-3 py-4">
-      {navItems.map((item) => {
-        const active = pathname === item.href;
-        if (!item.enabled) {
-          return (
-            <span
-              key={item.href}
-              className="flex cursor-not-allowed items-center justify-between rounded-lg px-3 py-2 text-sm text-slate-400"
-              title="Bientôt disponible"
-            >
-              {item.label}
-              <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-medium text-slate-400">
-                Bientôt
-              </span>
-            </span>
-          );
-        }
-        return (
-          <Link
-            key={item.href}
-            href={item.href}
-            onClick={() => setMobileOpen(false)}
-            className={cn(
-              "block rounded-lg px-3 py-2 text-sm font-medium transition-colors",
-              active
-                ? "bg-brand-50 text-brand-700"
-                : "text-slate-600 hover:bg-slate-50 hover:text-slate-900",
-            )}
-          >
-            {item.label}
-          </Link>
-        );
-      })}
+    <nav className="flex-1 space-y-6 overflow-y-auto px-3 py-4">
+      {navGroups.map((group) => (
+        <div key={group.group}>
+          <p className="px-3 text-[11px] font-semibold uppercase tracking-wide text-slate-400">
+            {group.group}
+          </p>
+          <div className="mt-1.5 space-y-0.5">
+            {group.items.map((item) => {
+              const active = pathname === item.href;
+              if (!item.enabled) {
+                return (
+                  <span
+                    key={item.href}
+                    className="flex cursor-not-allowed items-center justify-between rounded-lg px-3 py-2 text-sm text-slate-400"
+                    title="Bientôt disponible"
+                  >
+                    <span className="flex items-center gap-2.5">
+                      <NavIcon icon={item.icon} className="text-slate-300" />
+                      {item.label}
+                    </span>
+                    <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-medium text-slate-400">
+                      Bientôt
+                    </span>
+                  </span>
+                );
+              }
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  onClick={() => setMobileOpen(false)}
+                  className={cn(
+                    "flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium transition-colors",
+                    active
+                      ? "bg-brand-50 text-brand-700"
+                      : "text-slate-600 hover:bg-slate-50 hover:text-slate-900",
+                  )}
+                >
+                  <NavIcon icon={item.icon} className={active ? "text-brand-600" : "text-slate-400"} />
+                  {item.label}
+                </Link>
+              );
+            })}
+          </div>
+        </div>
+      ))}
     </nav>
   );
 
   return (
-    <div className="flex min-h-screen bg-slate-50">
-      <aside className="hidden w-64 flex-none flex-col border-r border-slate-200 bg-white lg:flex">
+    <div className="flex min-h-screen bg-neyam-surface">
+      <aside className="hidden w-64 flex-none flex-col border-r border-neyam-border bg-white lg:flex">
         <div className="flex h-16 items-center border-b border-slate-100 px-5">
           <Logo size={28} />
         </div>
@@ -91,7 +103,7 @@ export function DashboardShell({
             className="absolute inset-0 bg-slate-900/50"
             onClick={() => setMobileOpen(false)}
           />
-          <aside className="relative flex h-full w-64 flex-col bg-white">
+          <aside className="relative flex h-full w-72 flex-col bg-white">
             <div className="flex h-16 items-center border-b border-slate-100 px-5">
               <Logo size={28} />
             </div>
@@ -101,7 +113,7 @@ export function DashboardShell({
       )}
 
       <div className="flex min-h-screen flex-1 flex-col">
-        <header className="flex h-16 items-center justify-between border-b border-slate-200 bg-white px-4 sm:px-6">
+        <header className="flex h-16 items-center justify-between border-b border-neyam-border bg-white px-4 sm:px-6">
           <div className="flex items-center gap-3">
             <button
               type="button"
@@ -139,7 +151,11 @@ export function DashboardShell({
           </div>
         </header>
 
-        <main className="flex-1 p-4 sm:p-6 lg:p-8">{children}</main>
+        <main className={cn("flex-1 p-4 sm:p-6 lg:p-8", bottomNavItems && "pb-20 lg:pb-8")}>
+          {children}
+        </main>
+
+        {bottomNavItems && <BottomNav items={bottomNavItems} />}
       </div>
     </div>
   );

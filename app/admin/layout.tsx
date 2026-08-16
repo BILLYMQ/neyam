@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { requireAdmin } from "@/lib/auth/session";
 import { createClient } from "@/lib/supabase/server";
 import { DashboardShell } from "@/components/dashboard/dashboard-shell";
-import { ADMIN_NAV_ITEMS } from "@/lib/constants";
+import { ADMIN_NAV_GROUPS } from "@/lib/constants";
 import type { AppNotification } from "@/types";
 
 export default async function AdminLayout({ children }: { children: ReactNode }) {
@@ -17,7 +17,7 @@ export default async function AdminLayout({ children }: { children: ReactNode })
 
   return (
     <DashboardShell
-      navItems={ADMIN_NAV_ITEMS}
+      navGroups={ADMIN_NAV_GROUPS}
       roleLabel="Administration NEYAM"
       firstName={profile.first_name}
       lastName={profile.last_name}

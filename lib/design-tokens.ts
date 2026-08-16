@@ -34,6 +34,25 @@ export const ACCENT_COLORS = {
 } as const;
 
 /**
+ * Tokens sémantiques — identiques aux variables CSS `--neyam-*` de
+ * `app/globals.css` (source de vérité côté Tailwind : classes
+ * `bg-neyam-surface`, `text-neyam-muted`, etc.). Ce miroir JS sert aux
+ * contextes qui ne peuvent pas lire les classes Tailwind (SVG, canvas).
+ */
+export const SEMANTIC_COLORS = {
+  navy: BRAND_COLORS[950],
+  gold: ACCENT_COLORS[500],
+  background: "#ffffff",
+  surface: "#f8fafc",
+  border: "#e2e8f0",
+  text: "#0f172a",
+  muted: "#64748b",
+  success: "#0d9488",
+  warning: "#d97706",
+  danger: "#dc2626",
+} as const;
+
+/**
  * Palette qualitative pour les graphiques (catégories, séries multiples).
  * Ordre fixe, jamais cyclé — validée par le script dataviz
  * (bande de luminosité, séparation CVD, plancher vision normale : tout PASS ;

@@ -1,11 +1,8 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { requireRole } from "@/lib/auth/session";
-import { Card } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
-import { MissionStatusBadge, UrgencyBadge } from "@/components/ui/status-badge";
-import { formatDate } from "@/lib/utils";
+import { MissionCard } from "@/components/missions/mission-card";
 import type { Mission, ServiceRequest } from "@/types";
 
 export const metadata: Metadata = { title: "Missions" };
@@ -20,28 +17,21 @@ function MissionList({ missions }: { missions: MissionWithRequest[] }) {
   }
 
   return (
-    <Card>
-      <div className="divide-y divide-slate-100">
-        {missions.map((mission) => (
-          <Link
-            key={mission.id}
-            href={`/worker/missions/${mission.id}`}
-            className="flex flex-wrap items-center justify-between gap-3 px-5 py-4 hover:bg-slate-50 sm:px-6"
-          >
-            <div>
-              <p className="text-sm font-semibold text-slate-900">{mission.request?.title}</p>
-              <p className="mt-0.5 text-xs text-slate-500">
-                {mission.request?.city || "Ville non renseignée"} · {formatDate(mission.assigned_at)}
-              </p>
-            </div>
-            <div className="flex items-center gap-2">
-              {mission.request && <UrgencyBadge urgency={mission.request.urgency} />}
-              <MissionStatusBadge status={mission.status} />
-            </div>
-          </Link>
-        ))}
-      </div>
-    </Card>
+    <div className="grid gap-4 sm:grid-cols-2">
+      {missions.map((mission) => (
+        <MissionCard
+          key={mission.id}
+          href={`/worker/missions/${mission.id}`}
+          title={mission.request?.title ?? "Mission"}
+          city={mission.request?.city ?? null}
+          district={mission.request?.district}
+          date={mission.assigned_at}
+          price={mission.final_amount ?? mission.quoted_amount}
+          status={mission.status}
+          urgency={mission.request?.urgency}
+        />
+      ))}
+    </div>
   );
 }
 

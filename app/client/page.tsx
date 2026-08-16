@@ -4,15 +4,18 @@ import { createClient } from "@/lib/supabase/server";
 import { requireRole } from "@/lib/auth/session";
 import { Card, CardContent } from "@/components/ui/card";
 import { AccountStatusBadge, MissionStatusBadge } from "@/components/ui/status-badge";
+import { CategoryIcon } from "@/components/marketing/category-icon";
 import { formatXaf } from "@/lib/finance/commission";
 import { formatDate } from "@/lib/utils";
-import type { Mission, ServiceRequest } from "@/types";
+import type { Mission, ServiceCategory, ServiceRequest } from "@/types";
 
 export const metadata: Metadata = { title: "Tableau de bord" };
 
 interface MissionWithRequest extends Mission {
   request: ServiceRequest;
 }
+
+const QUICK_CATEGORY_SLUGS = ["nettoyage", "automobile", "plomberie", "electricite", "education", "cuisine"];
 
 export default async function ClientDashboardPage() {
   const profile = await requireRole("client", "/client");
@@ -23,6 +26,7 @@ export default async function ClientDashboardPage() {
     { count: activeRequestsCount },
     { count: favoritesCount },
     { data: upcomingMissions },
+    { data: categories },
   ] = await Promise.all([
     supabase.from("invoices").select("total, status").eq("client_id", profile.id).eq("status", "paid"),
     supabase
@@ -41,20 +45,53 @@ export default async function ClientDashboardPage() {
       .in("status", ["assigned", "accepted", "on_the_way", "arrived", "working"])
       .order("assigned_at", { ascending: true })
       .limit(5),
+    supabase.from("service_categories").select("*").in("slug", QUICK_CATEGORY_SLUGS),
   ]);
 
   const totalSpent = ((invoices ?? []) as { total: number }[]).reduce((sum, inv) => sum + inv.total, 0);
   const missions = (upcomingMissions ?? []) as unknown as MissionWithRequest[];
+  const quickCategories = QUICK_CATEGORY_SLUGS.map((slug) =>
+    ((categories ?? []) as ServiceCategory[]).find((c) => c.slug === slug),
+  ).filter((c): c is ServiceCategory => Boolean(c));
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <h1 className="text-xl font-semibold text-slate-900">
-            Bonjour, {profile.first_name || "cher client"}
-          </h1>
-          <p className="mt-1 text-sm text-slate-500">Bienvenue sur votre espace NEYAM.</p>
-        </div>
+      <div className="rounded-2xl bg-neyam-navy px-6 py-8 text-white sm:px-8">
+        <h1 className="text-xl font-bold sm:text-2xl">De quoi avez-vous besoin aujourd&apos;hui ?</h1>
+        <p className="mt-1 text-sm text-brand-100">
+          Bonjour {profile.first_name || ""}, trouvez un professionnel vérifié en quelques secondes.
+        </p>
+        <form action="/client/trouver" method="GET" className="mt-5 flex max-w-xl">
+          <input
+            type="text"
+            name="q"
+            placeholder="Rechercher un mécanicien, plombier, répétiteur…"
+            className="w-full rounded-l-lg border-0 px-4 py-2.5 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-accent-400"
+          />
+          <button
+            type="submit"
+            className="flex-none rounded-r-lg bg-accent-500 px-4 py-2.5 text-sm font-semibold text-brand-950 hover:bg-accent-600"
+          >
+            Rechercher
+          </button>
+        </form>
+        {quickCategories.length > 0 && (
+          <div className="mt-4 flex flex-wrap gap-2">
+            {quickCategories.map((category) => (
+              <Link
+                key={category.id}
+                href={`/client/trouver?categorie=${category.id}`}
+                className="flex items-center gap-1.5 rounded-full border border-white/15 bg-white/5 px-3 py-1.5 text-xs font-medium text-white hover:bg-white/10"
+              >
+                <CategoryIcon slug={category.slug} className="h-3.5 w-3.5" />
+                {category.name}
+              </Link>
+            ))}
+          </div>
+        )}
+      </div>
+
+      <div className="flex justify-end">
         <AccountStatusBadge status={profile.account_status} />
       </div>
 

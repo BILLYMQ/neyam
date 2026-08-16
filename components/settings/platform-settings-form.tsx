@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Alert } from "@/components/ui/alert";
+import { useToast } from "@/components/ui/toast";
 
 export interface PlatformGeneralSettings {
   siteName: string;
@@ -19,13 +20,12 @@ export function PlatformSettingsForm({ initial }: { initial: PlatformGeneralSett
   const [siteTagline, setSiteTagline] = useState(initial.siteTagline);
   const [supportEmail, setSupportEmail] = useState(initial.supportEmail);
   const [maintenanceMode, setMaintenanceMode] = useState(initial.maintenanceMode);
-  const [saved, setSaved] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
+  const { showToast } = useToast();
 
   function handleSubmit(event: React.FormEvent) {
     event.preventDefault();
-    setSaved(false);
     setError(null);
     startTransition(async () => {
       const results = await Promise.all([
@@ -39,7 +39,7 @@ export function PlatformSettingsForm({ initial }: { initial: PlatformGeneralSett
         setError(failed.error);
         return;
       }
-      setSaved(true);
+      showToast("Paramètres enregistrés.");
     });
   }
 
@@ -62,7 +62,6 @@ export function PlatformSettingsForm({ initial }: { initial: PlatformGeneralSett
         Mode maintenance (affiche un message d&apos;indisponibilité aux utilisateurs)
       </label>
 
-      {saved && <Alert variant="success">Paramètres enregistrés.</Alert>}
       {error && <Alert variant="error">{error}</Alert>}
 
       <Button type="submit" disabled={isPending}>

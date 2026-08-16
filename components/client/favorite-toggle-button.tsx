@@ -2,6 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { toggleFavoriteWorkerAction } from "@/lib/actions/favorites";
+import { useToast } from "@/components/ui/toast";
 import { cn } from "@/lib/utils";
 
 export function FavoriteToggleButton({
@@ -15,6 +16,7 @@ export function FavoriteToggleButton({
 }) {
   const [favorite, setFavorite] = useState(initialFavorite);
   const [isPending, startTransition] = useTransition();
+  const { showToast } = useToast();
 
   function handleClick(event: React.MouseEvent) {
     event.preventDefault();
@@ -25,6 +27,9 @@ export function FavoriteToggleButton({
       const result = await toggleFavoriteWorkerAction(workerId, next);
       if (!result.success) {
         setFavorite(!next);
+        showToast(result.error, "error");
+      } else {
+        showToast(next ? "Ajouté à vos favoris." : "Retiré de vos favoris.");
       }
     });
   }

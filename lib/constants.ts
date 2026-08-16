@@ -298,66 +298,172 @@ export const CAMEROON_CITIES = [
   "Edéa",
 ] as const;
 
-export const WORKER_NAV_ITEMS = [
-  { label: "Tableau de bord", href: "/worker", enabled: true },
-  { label: "Mon profil", href: "/worker/profil", enabled: true },
-  { label: "Mes compétences", href: "/worker/competences", enabled: true },
-  { label: "Mes documents", href: "/worker/documents", enabled: true },
-  { label: "Disponibilités", href: "/worker/disponibilites", enabled: true },
-  { label: "Calendrier", href: "/worker/calendrier", enabled: true },
-  { label: "Missions", href: "/worker/missions", enabled: true },
-  { label: "Messages", href: "/worker/messages", enabled: true },
-  { label: "Formations", href: "/worker/formations", enabled: true },
-  { label: "Certifications", href: "/worker/certifications", enabled: true },
-  { label: "Mon badge", href: "/worker/badge", enabled: true },
-  { label: "Tenues", href: "/worker/tenues", enabled: true },
-  { label: "Revenus", href: "/worker/revenus", enabled: true },
-  { label: "Évaluations", href: "/worker/evaluations", enabled: true },
-  { label: "Litiges", href: "/worker/litiges", enabled: true },
-  { label: "Notifications", href: "/worker/notifications", enabled: true },
-  { label: "Paramètres", href: "/worker/parametres", enabled: true },
-  { label: "Assistance", href: "/worker/assistance", enabled: false },
+/** Icônes de navigation (traits fins, cohérentes avec le reste du Design System). */
+export const NAV_ICON_PATHS = {
+  dashboard: "M4 13h6V4H4v9zM14 20h6v-9h-6v9zM4 20h6v-4H4v4zM14 10h6V4h-6v6z",
+  profile: "M12 12a4 4 0 100-8 4 4 0 000 8zM4 20a8 8 0 0116 0",
+  skills: "M9 12l2 2 4-4M12 3l8 4-8 4-8-4 8-4zM4 11l8 4 8-4M4 15l8 4 8-4",
+  documents: "M6 3h9l5 5v13H6V3zM14 3v5h5",
+  availability: "M8 3v3M16 3v3M4 9h16M5 6h14a1 1 0 011 1v12a1 1 0 01-1 1H5a1 1 0 01-1-1V7a1 1 0 011-1z",
+  calendar: "M8 3v3M16 3v3M4 9h16M5 6h14a1 1 0 011 1v12a1 1 0 01-1 1H5a1 1 0 01-1-1V7a1 1 0 011-1z",
+  missions: "M9 11l3 3L22 4M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11",
+  messages: "M21 11.5a8.38 8.38 0 01-.9 3.8 8.5 8.5 0 01-7.6 4.7 8.38 8.38 0 01-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 01-.9-3.8 8.5 8.5 0 014.7-7.6 8.38 8.38 0 013.8-.9h.5a8.48 8.48 0 018 8v.5z",
+  academy: "M4 5.5A2.5 2.5 0 016.5 3H20v15H6.5A2.5 2.5 0 004 15.5v-10zM4 15.5A2.5 2.5 0 006.5 18H20",
+  certifications: "M12 3l7 3v6c0 4.5-3 8-7 9-4-1-7-4.5-7-9V6l7-3z",
+  badge: "M9 12l2 2 4-4M12 3l8 4-8 4-8-4 8-4zM4 11l8 4 8-4M4 15l8 4 8-4",
+  uniforms: "M8 21h8M9 21v-6M15 21v-6M6 10a3 3 0 013-3 3 3 0 016 0 3 3 0 013 3v1a2 2 0 01-2 2H8a2 2 0 01-2-2v-1z",
+  revenue: "M3 10h18M6 15h2M3 6h18v12H3V6z",
+  reviews: "M12 17.3l-5.4 3.2 1.4-6-4.6-4 6-.5L12 4l2.6 5.9 6 .5-4.6 4 1.4 6z",
+  disputes: "M12 9v4m0 4h.01M10.3 3.9L2.5 17a1.5 1.5 0 001.3 2.3h16.4a1.5 1.5 0 001.3-2.3L13.7 3.9a1.5 1.5 0 00-2.6 0z",
+  notifications: "M18 8a6 6 0 10-12 0c0 7-3 9-3 9h18s-3-2-3-9zM13.73 21a2 2 0 01-3.46 0",
+  settings: "M12 15a3 3 0 100-6 3 3 0 000 6zM19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 11-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 11-4 0v-.09a1.65 1.65 0 00-1-1.51 1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 11-2.83-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 110-4h.09a1.65 1.65 0 001.51-1 1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 112.83-2.83l.06.06a1.65 1.65 0 001.82.33H9a1.65 1.65 0 001-1.51V3a2 2 0 114 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 112.83 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9a1.65 1.65 0 001.51 1H21a2 2 0 110 4h-.09a1.65 1.65 0 00-1.51 1z",
+  assistance: "M12 22s8-4 8-10V6l-8-3-8 3v6c0 6 8 10 8 10z",
+  search: "M11 19a8 8 0 100-16 8 8 0 000 16zM21 21l-4.3-4.3",
+  favorites: "M12 21s-7.5-4.6-10-9.1C.5 8.2 2.4 5 5.8 5c1.9 0 3.4 1 4.2 2.4C10.8 6 12.3 5 14.2 5c3.4 0 5.3 3.2 3.8 6.9C19.5 16.4 12 21 12 21z",
+  request: "M12 5v14M5 12h14",
+  payments: "M3 10h18M6 15h2M3 6h18v12H3V6z",
+  categories: "M4 4h6v6H4V4zM14 4h6v6h-6V4zM4 14h6v6H4v-6zM14 14h6v6h-6v-6z",
+  history: "M12 8v4l3 3M4 12a8 8 0 118 8",
+  network: "M17 8a3 3 0 11-6 0 3 3 0 016 0zM7 13a3 3 0 11-6 0 3 3 0 016 0zM12 22a9 9 0 00-9-9M12 22a9 9 0 019-9",
+  invoices: "M6 3h9l5 5v13H6V3zM14 3v5h5M9 13h6M9 17h6",
+  stats: "M4 20V10M12 20V4M20 20v-7",
+} as const;
+
+export type NavIconKey = keyof typeof NAV_ICON_PATHS;
+
+export interface NavItem {
+  label: string;
+  href: string;
+  enabled: boolean;
+  icon: NavIconKey;
+}
+
+export interface NavGroup {
+  group: string;
+  items: readonly NavItem[];
+}
+
+export const WORKER_NAV_GROUPS: readonly NavGroup[] = [
+  {
+    group: "Activité",
+    items: [
+      { label: "Tableau de bord", href: "/worker", enabled: true, icon: "dashboard" },
+      { label: "Missions", href: "/worker/missions", enabled: true, icon: "missions" },
+      { label: "Calendrier", href: "/worker/calendrier", enabled: true, icon: "calendar" },
+      { label: "Disponibilités", href: "/worker/disponibilites", enabled: true, icon: "availability" },
+      { label: "Messages", href: "/worker/messages", enabled: true, icon: "messages" },
+    ],
+  },
+  {
+    group: "Profil",
+    items: [
+      { label: "Mon profil", href: "/worker/profil", enabled: true, icon: "profile" },
+      { label: "Mes compétences", href: "/worker/competences", enabled: true, icon: "skills" },
+      { label: "Mes documents", href: "/worker/documents", enabled: true, icon: "documents" },
+    ],
+  },
+  {
+    group: "NEYAM Academy",
+    items: [
+      { label: "Formations", href: "/worker/formations", enabled: true, icon: "academy" },
+      { label: "Certifications", href: "/worker/certifications", enabled: true, icon: "certifications" },
+      { label: "Mon badge", href: "/worker/badge", enabled: true, icon: "badge" },
+      { label: "Tenues", href: "/worker/tenues", enabled: true, icon: "uniforms" },
+    ],
+  },
+  {
+    group: "Finance",
+    items: [{ label: "Revenus", href: "/worker/revenus", enabled: true, icon: "revenue" }],
+  },
+  {
+    group: "Gestion",
+    items: [
+      { label: "Évaluations", href: "/worker/evaluations", enabled: true, icon: "reviews" },
+      { label: "Litiges", href: "/worker/litiges", enabled: true, icon: "disputes" },
+      { label: "Notifications", href: "/worker/notifications", enabled: true, icon: "notifications" },
+      { label: "Paramètres", href: "/worker/parametres", enabled: true, icon: "settings" },
+      { label: "Assistance", href: "/worker/assistance", enabled: false, icon: "assistance" },
+    ],
+  },
 ] as const;
 
-export const CLIENT_NAV_ITEMS = [
-  { label: "Tableau de bord", href: "/client", enabled: true },
-  { label: "Trouver un professionnel", href: "/client/trouver", enabled: true },
-  { label: "Mes favoris", href: "/client/favoris", enabled: true },
-  { label: "Demander un service", href: "/client/demander", enabled: true },
-  { label: "Mes demandes", href: "/client/demandes", enabled: true },
-  { label: "Missions", href: "/client/missions", enabled: true },
-  { label: "Calendrier", href: "/client/calendrier", enabled: true },
-  { label: "Paiements", href: "/client/paiements", enabled: true },
-  { label: "Messages", href: "/client/messages", enabled: true },
-  { label: "Évaluations", href: "/client/evaluations", enabled: true },
-  { label: "Litiges", href: "/client/litiges", enabled: true },
-  { label: "Notifications", href: "/client/notifications", enabled: true },
-  { label: "Paramètres", href: "/client/parametres", enabled: true },
-  { label: "Assistance", href: "/client/assistance", enabled: false },
+export const CLIENT_NAV_GROUPS: readonly NavGroup[] = [
+  {
+    group: "Activité",
+    items: [
+      { label: "Tableau de bord", href: "/client", enabled: true, icon: "dashboard" },
+      { label: "Trouver un professionnel", href: "/client/trouver", enabled: true, icon: "search" },
+      { label: "Mes favoris", href: "/client/favoris", enabled: true, icon: "favorites" },
+      { label: "Demander un service", href: "/client/demander", enabled: true, icon: "request" },
+      { label: "Mes demandes", href: "/client/demandes", enabled: true, icon: "documents" },
+      { label: "Missions", href: "/client/missions", enabled: true, icon: "missions" },
+      { label: "Calendrier", href: "/client/calendrier", enabled: true, icon: "calendar" },
+      { label: "Messages", href: "/client/messages", enabled: true, icon: "messages" },
+    ],
+  },
+  {
+    group: "Finance",
+    items: [{ label: "Paiements", href: "/client/paiements", enabled: true, icon: "payments" }],
+  },
+  {
+    group: "Gestion",
+    items: [
+      { label: "Évaluations", href: "/client/evaluations", enabled: true, icon: "reviews" },
+      { label: "Litiges", href: "/client/litiges", enabled: true, icon: "disputes" },
+      { label: "Notifications", href: "/client/notifications", enabled: true, icon: "notifications" },
+      { label: "Paramètres", href: "/client/parametres", enabled: true, icon: "settings" },
+      { label: "Assistance", href: "/client/assistance", enabled: false, icon: "assistance" },
+    ],
+  },
 ] as const;
 
-export const ADMIN_NAV_ITEMS = [
-  { label: "Tableau de bord", href: "/admin", enabled: true },
-  { label: "Statistiques", href: "/admin/statistiques", enabled: true },
-  { label: "Candidatures", href: "/admin/candidatures", enabled: true },
-  { label: "Travailleurs", href: "/admin/travailleurs", enabled: true },
-  { label: "Clients", href: "/admin/clients", enabled: false },
-  { label: "Demandes", href: "/admin/demandes", enabled: true },
-  { label: "Documents", href: "/admin/documents", enabled: true },
-  { label: "Catégories", href: "/admin/categories", enabled: true },
-  { label: "Compétences", href: "/admin/competences", enabled: false },
-  { label: "Missions", href: "/admin/missions", enabled: true },
-  { label: "Calendrier", href: "/admin/calendrier", enabled: true },
-  { label: "Formations", href: "/admin/formations", enabled: true },
-  { label: "Certifications", href: "/admin/certifications", enabled: true },
-  { label: "Badges", href: "/admin/badges", enabled: true },
-  { label: "Tenues", href: "/admin/tenues", enabled: true },
-  { label: "Devis", href: "/admin/devis", enabled: true },
-  { label: "Paiements", href: "/admin/paiements", enabled: true },
-  { label: "Revenus", href: "/admin/revenus", enabled: true },
-  { label: "Versements", href: "/admin/versements", enabled: true },
-  { label: "Incidents", href: "/admin/incidents", enabled: true },
-  { label: "Historique", href: "/admin/historique", enabled: true },
-  { label: "Notifications", href: "/admin/notifications", enabled: true },
-  { label: "Paramètres", href: "/admin/parametres", enabled: true },
+export const ADMIN_NAV_GROUPS: readonly NavGroup[] = [
+  {
+    group: "Activité",
+    items: [
+      { label: "Tableau de bord", href: "/admin", enabled: true, icon: "dashboard" },
+      { label: "Statistiques", href: "/admin/statistiques", enabled: true, icon: "stats" },
+      { label: "Demandes", href: "/admin/demandes", enabled: true, icon: "documents" },
+      { label: "Missions", href: "/admin/missions", enabled: true, icon: "missions" },
+      { label: "Calendrier", href: "/admin/calendrier", enabled: true, icon: "calendar" },
+    ],
+  },
+  {
+    group: "Réseau",
+    items: [
+      { label: "Candidatures", href: "/admin/candidatures", enabled: true, icon: "profile" },
+      { label: "Travailleurs", href: "/admin/travailleurs", enabled: true, icon: "network" },
+      { label: "Clients", href: "/admin/clients", enabled: false, icon: "network" },
+    ],
+  },
+  {
+    group: "NEYAM Academy",
+    items: [
+      { label: "Formations", href: "/admin/formations", enabled: true, icon: "academy" },
+      { label: "Certifications", href: "/admin/certifications", enabled: true, icon: "certifications" },
+      { label: "Badges", href: "/admin/badges", enabled: true, icon: "badge" },
+      { label: "Tenues", href: "/admin/tenues", enabled: true, icon: "uniforms" },
+    ],
+  },
+  {
+    group: "Finance",
+    items: [
+      { label: "Devis", href: "/admin/devis", enabled: true, icon: "invoices" },
+      { label: "Paiements", href: "/admin/paiements", enabled: true, icon: "payments" },
+      { label: "Revenus", href: "/admin/revenus", enabled: true, icon: "revenue" },
+      { label: "Versements", href: "/admin/versements", enabled: true, icon: "revenue" },
+    ],
+  },
+  {
+    group: "Gestion",
+    items: [
+      { label: "Documents", href: "/admin/documents", enabled: true, icon: "documents" },
+      { label: "Catégories", href: "/admin/categories", enabled: true, icon: "categories" },
+      { label: "Compétences", href: "/admin/competences", enabled: false, icon: "skills" },
+      { label: "Incidents", href: "/admin/incidents", enabled: true, icon: "disputes" },
+      { label: "Historique", href: "/admin/historique", enabled: true, icon: "history" },
+      { label: "Notifications", href: "/admin/notifications", enabled: true, icon: "notifications" },
+      { label: "Paramètres", href: "/admin/parametres", enabled: true, icon: "settings" },
+    ],
+  },
 ] as const;

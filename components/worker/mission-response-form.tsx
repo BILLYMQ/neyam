@@ -1,17 +1,19 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useActionState, useEffect, useState } from "react";
 import { respondToMissionAction } from "@/lib/actions/missions";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { SubmitButton } from "@/components/ui/submit-button";
 import { Alert } from "@/components/ui/alert";
+import { useToast } from "@/components/ui/toast";
 import type { ActionResult } from "@/types";
 
 const initialState: ActionResult | null = null;
 
 export function MissionResponseForm({ missionId }: { missionId: string }) {
   const [decision, setDecision] = useState<"accept" | "decline" | null>(null);
+  const { showToast } = useToast();
   const [state, formAction] = useActionState(
     async (_prev: ActionResult | null, formData: FormData) =>
       respondToMissionAction(
@@ -21,6 +23,13 @@ export function MissionResponseForm({ missionId }: { missionId: string }) {
       ),
     initialState,
   );
+
+  useEffect(() => {
+    if (state?.success) {
+      showToast(decision === "accept" ? "Mission acceptée." : "Mission refusée.");
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [state]);
 
   if (state?.success) {
     return <Alert variant="success">Votre réponse a bien été enregistrée.</Alert>;

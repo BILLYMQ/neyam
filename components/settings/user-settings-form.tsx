@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Select } from "@/components/ui/select";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Alert } from "@/components/ui/alert";
+import { useToast } from "@/components/ui/toast";
 import type { UserSettingsRow } from "@/types";
 
 export function UserSettingsForm({ initialSettings }: { initialSettings: UserSettingsRow | null }) {
@@ -13,13 +14,12 @@ export function UserSettingsForm({ initialSettings }: { initialSettings: UserSet
   const [notifyEmail, setNotifyEmail] = useState(initialSettings?.notify_email ?? true);
   const [notifyPush, setNotifyPush] = useState(initialSettings?.notify_push ?? true);
   const [privacyShowPhone, setPrivacyShowPhone] = useState(initialSettings?.privacy_show_phone ?? false);
-  const [saved, setSaved] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
+  const { showToast } = useToast();
 
   function handleSubmit(event: React.FormEvent) {
     event.preventDefault();
-    setSaved(false);
     setError(null);
     startTransition(async () => {
       const result = await updateUserSettingsAction({ language, notifyEmail, notifyPush, privacyShowPhone });
@@ -27,7 +27,7 @@ export function UserSettingsForm({ initialSettings }: { initialSettings: UserSet
         setError(result.error);
         return;
       }
-      setSaved(true);
+      showToast("Préférences enregistrées.");
     });
   }
 
@@ -67,7 +67,6 @@ export function UserSettingsForm({ initialSettings }: { initialSettings: UserSet
         </div>
       </div>
 
-      {saved && <Alert variant="success">Préférences enregistrées.</Alert>}
       {error && <Alert variant="error">{error}</Alert>}
 
       <Button type="submit" disabled={isPending}>
