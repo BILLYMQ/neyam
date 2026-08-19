@@ -9,7 +9,10 @@ import { AddEducationForm } from "@/components/jobs/add-education-form";
 import { RemoveCvEntryButton } from "@/components/jobs/remove-cv-entry-button";
 import { removeWorkerExperienceAction, removeWorkerEducationAction } from "@/lib/actions/jobs";
 import { ButtonLink } from "@/components/ui/button";
-import type { Worker, WorkerEducation, WorkerExperience, WorkerSkillWithSkill } from "@/types";
+import { PrintButton } from "@/components/ui/print-button";
+import { CvPublicLinkSection } from "@/components/jobs/cv-public-link-section";
+import { getSiteUrl } from "@/lib/site-url";
+import type { Worker, WorkerCvPublicLink, WorkerEducation, WorkerExperience, WorkerSkillWithSkill } from "@/types";
 
 export const metadata: Metadata = { title: "Mon CV NEYAM" };
 
@@ -36,7 +39,7 @@ export default async function WorkerCvPage() {
 
   const workerRow = worker as Worker;
 
-  const [{ data: experiences }, { data: education }, { data: skills }] = await Promise.all([
+  const [{ data: experiences }, { data: education }, { data: skills }, { data: cvLink }, siteUrl] = await Promise.all([
     supabase
       .from("worker_experiences")
       .select("*")
@@ -51,15 +54,18 @@ export default async function WorkerCvPage() {
       .from("worker_skills")
       .select("*, skill:skills(*)")
       .eq("worker_id", workerRow.id),
+    supabase.from("worker_cv_public_links").select("*").eq("worker_id", workerRow.id).maybeSingle(),
+    getSiteUrl(),
   ]);
 
   const experienceList = (experiences ?? []) as WorkerExperience[];
   const educationList = (education ?? []) as WorkerEducation[];
   const skillList = (skills ?? []) as unknown as WorkerSkillWithSkill[];
+  const cvLinkRow = cvLink as WorkerCvPublicLink | null;
 
   return (
     <div className="space-y-8">
-      <div className="flex flex-wrap items-center justify-between gap-3">
+      <div className="flex flex-wrap items-center justify-between gap-3 print:hidden">
         <div>
           <h1 className="text-xl font-semibold text-slate-900">Mon CV NEYAM</h1>
           <p className="mt-1 text-sm text-slate-500">
@@ -67,12 +73,15 @@ export default async function WorkerCvPage() {
             diplômes. Utilisé pour vos candidatures aux offres d&apos;emploi.
           </p>
         </div>
-        <ButtonLink href="/worker/preferences-emploi" variant="outline" size="sm">
-          Préférences d&apos;emploi
-        </ButtonLink>
+        <div className="flex gap-2">
+          <PrintButton />
+          <ButtonLink href="/worker/preferences-emploi" variant="outline" size="sm">
+            Préférences d&apos;emploi
+          </ButtonLink>
+        </div>
       </div>
 
-      <Card>
+      <Card className="print:border-0 print:shadow-none">
         <CardContent>
           <h2 className="text-sm font-semibold text-slate-900">Profil</h2>
           <p className="mt-2 text-sm text-slate-700">
@@ -172,6 +181,8 @@ export default async function WorkerCvPage() {
           </CardContent>
         </Card>
       </div>
+
+      <CvPublicLinkSection enabled={cvLinkRow?.enabled ?? false} token={cvLinkRow?.token ?? null} siteUrl={siteUrl} />
     </div>
   );
 }

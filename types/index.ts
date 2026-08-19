@@ -3,9 +3,11 @@ import type {
   AssignmentResponse,
   AvailabilityStatus,
   BadgeStatus,
+  CandidateDocumentReportStatus,
   CandidateDocumentType,
   CertificationStatus,
   CommissionType,
+  CompanyInvitationStatus,
   CompanyMemberRole,
   CompanyMemberStatus,
   CompanyVerificationStatus,
@@ -18,13 +20,17 @@ import type {
   EnrollmentStatus,
   EvidenceType,
   InvoiceStatus,
+  JobAlertDeliveryChannel,
+  JobAlertDeliveryStatus,
   JobApplicationQuestionType,
   JobApplicationStatus,
+  JobConversationRelatedType,
   JobInterviewStatus,
   JobInterviewType,
   JobInvitationStatus,
   JobOfferStatus,
   JobPostStatus,
+  JobRejectionReason,
   JobReportReason,
   JobReportStatus,
   LocationShareStatus,
@@ -62,9 +68,11 @@ export type {
   AssignmentResponse,
   AvailabilityStatus,
   BadgeStatus,
+  CandidateDocumentReportStatus,
   CandidateDocumentType,
   CertificationStatus,
   CommissionType,
+  CompanyInvitationStatus,
   CompanyMemberRole,
   CompanyMemberStatus,
   CompanyVerificationStatus,
@@ -77,13 +85,17 @@ export type {
   EnrollmentStatus,
   EvidenceType,
   InvoiceStatus,
+  JobAlertDeliveryChannel,
+  JobAlertDeliveryStatus,
   JobApplicationQuestionType,
   JobApplicationStatus,
+  JobConversationRelatedType,
   JobInterviewStatus,
   JobInterviewType,
   JobInvitationStatus,
   JobOfferStatus,
   JobPostStatus,
+  JobRejectionReason,
   JobReportReason,
   JobReportStatus,
   LocationShareStatus,
@@ -948,10 +960,12 @@ export interface JobApplicationAnswer {
 export interface CandidateDocument {
   id: string;
   applicant_id: string;
-  application_id: string | null;
   document_type: CandidateDocumentType;
   storage_path: string;
   file_name: string | null;
+  label: string | null;
+  is_primary: boolean;
+  file_size_bytes: number | null;
   created_at: string;
 }
 
@@ -1110,11 +1124,25 @@ export interface JobAlert {
   id: string;
   profile_id: string;
   job_title_keyword: string | null;
+  category_id: string | null;
+  skill_id: string | null;
   city: string | null;
   employment_type: EmploymentType | null;
+  workplace_type: WorkplaceType | null;
   minimum_salary: number | null;
   frequency: string;
+  is_active: boolean;
   created_at: string;
+}
+
+export interface JobAlertDelivery {
+  id: string;
+  alert_id: string;
+  job_post_id: string;
+  worker_id: string;
+  delivered_at: string;
+  channel: JobAlertDeliveryChannel;
+  status: JobAlertDeliveryStatus;
 }
 
 export interface JobCandidateSearchResult {
@@ -1152,4 +1180,113 @@ export interface JobMatchResult {
   matches_city: boolean;
   score: number;
   total_count: number;
+}
+
+// ---------------------------------------------------------------------------
+// Phase 6.6 — documents, messagerie emploi, alertes, multi-entreprise
+// ---------------------------------------------------------------------------
+
+export interface JobApplicationDocument {
+  id: string;
+  application_id: string;
+  document_id: string;
+  role: string;
+  snapshot_file_name: string | null;
+  attached_at: string;
+}
+
+export interface CandidateDocumentReport {
+  id: string;
+  document_id: string;
+  reported_by: string;
+  reason: string;
+  details: string | null;
+  status: CandidateDocumentReportStatus;
+  resolved_by: string | null;
+  resolution_notes: string | null;
+  created_at: string;
+  resolved_at: string | null;
+}
+
+export interface JobConversation {
+  id: string;
+  related_type: JobConversationRelatedType;
+  related_id: string;
+  created_at: string;
+}
+
+export interface JobConversationParticipant {
+  conversation_id: string;
+  profile_id: string;
+  last_read_at: string | null;
+}
+
+export interface JobMessage {
+  id: string;
+  conversation_id: string;
+  sender_profile_id: string;
+  body: string;
+  created_at: string;
+}
+
+export interface JobMessageAttachment {
+  id: string;
+  message_id: string;
+  storage_path: string;
+  file_name: string | null;
+  created_at: string;
+}
+
+export interface CandidateSavedSearch {
+  id: string;
+  company_id: string;
+  created_by: string;
+  name: string;
+  filters: Record<string, unknown>;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface TalentList {
+  id: string;
+  company_id: string;
+  created_by: string;
+  name: string;
+  created_at: string;
+}
+
+export interface TalentListMember {
+  list_id: string;
+  worker_id: string;
+  added_by: string;
+  added_at: string;
+}
+
+export interface CompanyMemberInvitation {
+  id: string;
+  company_id: string;
+  email: string;
+  role: CompanyMemberRole;
+  token: string;
+  invited_by: string;
+  status: CompanyInvitationStatus;
+  created_at: string;
+  responded_at: string | null;
+  expires_at: string;
+}
+
+export interface JobApplicationDecision {
+  application_id: string;
+  reason_internal: JobRejectionReason | null;
+  message_candidate: string | null;
+  decided_by: string | null;
+  decided_at: string;
+}
+
+export interface WorkerCvPublicLink {
+  worker_id: string;
+  token: string;
+  enabled: boolean;
+  created_at: string;
+  updated_at: string;
 }

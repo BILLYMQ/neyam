@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatSalaryRange } from "./format";
+import { formatFileSize, formatSalaryRange } from "./format";
 
 // Node/ICU insère une espace fine insécable (U+202F) comme séparateur de
 // milliers pour le format fr-FR, pas une espace normale.
@@ -33,5 +33,26 @@ describe("formatSalaryRange", () => {
     expect(formatSalaryRange(2000, null, "hourly", "XAF")).toBe(`2${NBSP}000 XAF/h`);
     expect(formatSalaryRange(50000, null, "weekly", "XAF")).toBe(`50${NBSP}000 XAF/sem.`);
     expect(formatSalaryRange(3000000, null, "yearly", "XAF")).toBe(`3${NBSP}000${NBSP}000 XAF/an`);
+  });
+});
+
+describe("formatFileSize", () => {
+  it("renvoie une chaîne vide pour null ou zéro", () => {
+    expect(formatFileSize(null)).toBe("");
+    expect(formatFileSize(0)).toBe("");
+  });
+
+  it("affiche les octets en dessous de 1024", () => {
+    expect(formatFileSize(512)).toBe("512 o");
+  });
+
+  it("affiche les kilo-octets arrondis en dessous de 1 Mo", () => {
+    expect(formatFileSize(2048)).toBe("2 Ko");
+    expect(formatFileSize(10 * 1024)).toBe("10 Ko");
+  });
+
+  it("affiche les méga-octets avec une décimale au-delà de 1 Mo", () => {
+    expect(formatFileSize(1.5 * 1024 * 1024)).toBe("1.5 Mo");
+    expect(formatFileSize(10 * 1024 * 1024)).toBe("10.0 Mo");
   });
 });

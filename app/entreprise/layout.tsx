@@ -3,6 +3,7 @@ import { getCompanyContext } from "@/lib/auth/company";
 import { createClient } from "@/lib/supabase/server";
 import { DashboardShell } from "@/components/dashboard/dashboard-shell";
 import { CreateCompanyOnboarding } from "@/components/company/create-company-onboarding";
+import { CompanySwitcher } from "@/components/company/company-switcher";
 import { COMPANY_NAV_GROUPS } from "@/lib/constants";
 import type { AppNotification } from "@/types";
 
@@ -31,6 +32,7 @@ export default async function EntrepriseLayout({ children }: { children: ReactNo
       notificationsHref="/entreprise/notifications"
       initialNotifications={(notifications ?? []) as AppNotification[]}
     >
+      <CompanySwitcher activeCompanyId={ctx.companyId} memberships={ctx.memberships} />
       {children}
     </DashboardShell>
   );

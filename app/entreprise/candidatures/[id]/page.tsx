@@ -14,8 +14,11 @@ import { ApplicationStatusActions } from "@/components/company/application-statu
 import { ScheduleInterviewForm } from "@/components/company/schedule-interview-form";
 import { SendOfferForm } from "@/components/company/send-offer-form";
 import { InterviewNotesForm } from "@/components/company/interview-notes-form";
+import { StartJobConversationButton } from "@/components/jobs/start-job-conversation-button";
+import { CandidateDocumentViewRow } from "@/components/company/candidate-document-view-row";
 import { EMPLOYMENT_TYPE_LABELS, JOB_INTERVIEW_TYPE_LABELS } from "@/lib/constants";
 import type {
+  CandidateDocument,
   Company,
   JobApplication,
   JobApplicationAnswer,
@@ -93,6 +96,11 @@ export default async function EntrepriseApplicationDetailPage({
     supabase.from("job_offers").select("*").eq("application_id", application.id).order("created_at", { ascending: false }),
   ]);
 
+  const { data: attachedDocuments } = await supabase
+    .from("job_application_documents")
+    .select("id, role, snapshot_file_name, document:candidate_documents(id, document_type, storage_path, label, file_name)")
+    .eq("application_id", application.id);
+
   const skillList = (skills ?? []) as unknown as WorkerSkillWithSkill[];
   const experienceList = (experiences ?? []) as WorkerExperience[];
   const educationList = (education ?? []) as WorkerEducation[];
@@ -100,6 +108,18 @@ export default async function EntrepriseApplicationDetailPage({
   const answerList = (answers ?? []) as JobApplicationAnswer[];
   const interviewList = (interviews ?? []) as JobInterview[];
   const offerList = (offers ?? []) as JobOffer[];
+  const documentList = (attachedDocuments ?? []) as unknown as {
+    id: string;
+    role: string;
+    snapshot_file_name: string | null;
+    document: {
+      id: string;
+      document_type: CandidateDocument["document_type"];
+      storage_path: string;
+      label: string | null;
+      file_name: string | null;
+    } | null;
+  }[];
 
   const interviewIds = interviewList.map((i) => i.id);
   const { data: interviewNotes } =
@@ -134,6 +154,9 @@ export default async function EntrepriseApplicationDetailPage({
         <CardContent className="space-y-3">
           <h2 className="text-sm font-semibold text-slate-900">Décision</h2>
           <ApplicationStatusActions applicationId={application.id} status={application.status} />
+          <div className="border-t border-slate-100 pt-3">
+            <StartJobConversationButton relatedType="job_application" relatedId={application.id} label="Contacter le candidat" />
+          </div>
         </CardContent>
       </Card>
 
@@ -212,6 +235,25 @@ export default async function EntrepriseApplicationDetailPage({
           )}
         </CardContent>
       </Card>
+
+      {documentList.length > 0 && (
+        <Card>
+          <CardContent className="space-y-3">
+            <h2 className="text-sm font-semibold text-slate-900">Documents joints</h2>
+            {documentList.map((d) =>
+              d.document ? (
+                <CandidateDocumentViewRow
+                  key={d.id}
+                  documentId={d.document.id}
+                  storagePath={d.document.storage_path}
+                  documentType={d.document.document_type}
+                  label={d.document.label || d.document.file_name || d.snapshot_file_name || "Document"}
+                />
+              ) : null,
+            )}
+          </CardContent>
+        </Card>
+      )}
 
       <Card>
         <CardContent className="space-y-4">

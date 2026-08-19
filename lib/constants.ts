@@ -1,8 +1,10 @@
 import type {
   AccountStatus,
   BadgeStatus,
+  CandidateDocumentReportStatus,
   CandidateDocumentType,
   CertificationStatus,
+  CompanyInvitationStatus,
   CompanyMemberRole,
   CompanyVerificationStatus,
   DeliveryMode,
@@ -19,6 +21,7 @@ import type {
   JobInvitationStatus,
   JobOfferStatus,
   JobPostStatus,
+  JobRejectionReason,
   JobReportReason,
   JobReportStatus,
   MissionPaymentStatus,
@@ -428,6 +431,41 @@ export const CANDIDATE_DOCUMENT_TYPE_LABELS: Record<CandidateDocumentType, strin
   diploma: "Diplôme",
   certificate: "Certificat",
   reference: "Référence",
+  other: "Autre document",
+};
+
+// ---------------------------------------------------------------------------
+// Phase 6.6 — documents, messagerie emploi, alertes, multi-entreprise
+// ---------------------------------------------------------------------------
+
+export const JOB_REJECTION_REASON_LABELS: Record<JobRejectionReason, string> = {
+  experience: "Expérience insuffisante",
+  skill: "Compétences non correspondantes",
+  availability: "Disponibilité incompatible",
+  salary: "Prétention salariale",
+  position_filled: "Poste déjà pourvu",
+  other: "Autre",
+};
+
+export const CANDIDATE_DOCUMENT_REPORT_STATUS_LABELS: Record<CandidateDocumentReportStatus, string> = {
+  open: "Ouvert",
+  reviewing: "En cours d'examen",
+  resolved: "Résolu",
+  dismissed: "Rejeté",
+};
+
+export const COMPANY_INVITATION_STATUS_LABELS: Record<CompanyInvitationStatus, string> = {
+  pending: "En attente",
+  accepted: "Acceptée",
+  declined: "Refusée",
+  expired: "Expirée",
+  revoked: "Révoquée",
+};
+
+export const JOB_ALERT_FREQUENCY_LABELS: Record<string, string> = {
+  instant: "Instantanée",
+  daily: "Quotidienne",
+  weekly: "Hebdomadaire",
 };
 
 export const WEEKDAY_LABELS = [
@@ -543,7 +581,10 @@ export const WORKER_NAV_GROUPS: readonly NavGroup[] = [
       { label: "Mes candidatures", href: "/worker/candidatures", enabled: true, icon: "documents" },
       { label: "Invitations", href: "/worker/invitations", enabled: true, icon: "invitations" },
       { label: "Entretiens", href: "/worker/entretiens", enabled: true, icon: "interviews" },
+      { label: "Messages emploi", href: "/worker/messages-emploi", enabled: true, icon: "messages" },
+      { label: "Alertes emploi", href: "/worker/alertes-emploi", enabled: true, icon: "notifications" },
       { label: "Mon CV", href: "/worker/cv", enabled: true, icon: "cv" },
+      { label: "Mes documents emploi", href: "/worker/documents-emploi", enabled: true, icon: "documents" },
       { label: "Préférences emploi", href: "/worker/preferences-emploi", enabled: true, icon: "settings" },
     ],
   },
@@ -650,6 +691,8 @@ export const ADMIN_NAV_GROUPS: readonly NavGroup[] = [
       { label: "Offres d'emploi", href: "/admin/offres-emploi", enabled: true, icon: "jobs" },
       { label: "Candidatures", href: "/admin/candidatures-emploi", enabled: true, icon: "documents" },
       { label: "Placements", href: "/admin/placements", enabled: true, icon: "placements" },
+      { label: "Conversations", href: "/admin/conversations-emploi", enabled: true, icon: "messages" },
+      { label: "Documents signalés", href: "/admin/documents-emploi", enabled: true, icon: "documents" },
       { label: "Signalements", href: "/admin/signalements-emploi", enabled: true, icon: "disputes" },
     ],
   },

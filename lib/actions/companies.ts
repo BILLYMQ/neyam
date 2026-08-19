@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { addCompanyMemberSchema, createCompanySchema } from "@/lib/validations/companies";
 import { generateCompanySlug } from "@/lib/jobs/slug";
+import { getSiteUrl } from "@/lib/site-url";
 import type { ActionResult, CompanyMemberRole, CompanyVerificationStatus } from "@/types";
 
 export async function createCompanyAction(
@@ -163,4 +164,72 @@ export async function updateCompanyMemberRoleAction(
   revalidatePath(`/entreprise/parametres`);
 
   return { success: true, data: undefined };
+}
+
+export async function inviteCompanyMemberAction(
+  _prev: ActionResult<string> | null,
+  formData: FormData,
+): Promise<ActionResult<string>> {
+  const parsed = addCompanyMemberSchema.safeParse({
+    companyId: formData.get("companyId"),
+    email: formData.get("email"),
+    role: formData.get("role") || "recruiter",
+  });
+
+  if (!parsed.success) {
+    return {
+      success: false,
+      error: "Veuillez corriger les erreurs du formulaire.",
+      fieldErrors: parsed.error.flatten().fieldErrors as Record<string, string[]>,
+    };
+  }
+
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("create_company_member_invitation", {
+    p_company_id: parsed.data.companyId,
+    p_email: parsed.data.email,
+    p_role: parsed.data.role,
+  });
+
+  if (error || !data) {
+    return { success: false, error: error?.message || "Impossible d'envoyer cette invitation." };
+  }
+
+  const siteUrl = await getSiteUrl();
+  const link = `${siteUrl}/rejoindre-entreprise?token=${data}`;
+
+  revalidatePath("/entreprise/parametres");
+
+  return { success: true, data: link };
+}
+
+export async function revokeCompanyMemberInvitationAction(invitationId: string): Promise<ActionResult> {
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("revoke_company_member_invitation", {
+    p_invitation_id: invitationId,
+  });
+
+  if (error) {
+    return { success: false, error: error.message || "Impossible de révoquer cette invitation." };
+  }
+
+  revalidatePath("/entreprise/parametres");
+
+  return { success: true, data: undefined };
+}
+
+export async function respondToCompanyInvitationAction(token: string, accept: boolean): Promise<ActionResult<string>> {
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("respond_to_company_member_invitation", {
+    p_token: token,
+    p_accept: accept,
+  });
+
+  if (error || !data) {
+    return { success: false, error: error?.message || "Impossible de répondre à cette invitation." };
+  }
+
+  revalidatePath("/entreprise");
+
+  return { success: true, data };
 }

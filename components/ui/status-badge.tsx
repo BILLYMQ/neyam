@@ -2,8 +2,10 @@ import { Badge, type BadgeTone } from "@/components/ui/badge";
 import {
   ACCOUNT_STATUS_LABELS,
   BADGE_STATUS_LABELS,
+  CANDIDATE_DOCUMENT_REPORT_STATUS_LABELS,
   CANDIDATE_DOCUMENT_TYPE_LABELS,
   CERTIFICATION_STATUS_LABELS,
+  COMPANY_INVITATION_STATUS_LABELS,
   COMPANY_VERIFICATION_STATUS_LABELS,
   DISPUTE_PRIORITY_LABELS,
   DISPUTE_STATUS_LABELS,
@@ -36,8 +38,10 @@ import {
 import type {
   AccountStatus,
   BadgeStatus,
+  CandidateDocumentReportStatus,
   CandidateDocumentType,
   CertificationStatus,
+  CompanyInvitationStatus,
   CompanyVerificationStatus,
   DisputePriority,
   DisputeStatus,
@@ -430,6 +434,7 @@ const candidateDocumentTypeTones: Record<CandidateDocumentType, BadgeTone> = {
   diploma: "slate",
   certificate: "slate",
   reference: "slate",
+  other: "slate",
 };
 
 export function JobPostStatusBadge({ status }: { status: JobPostStatus }) {
@@ -483,5 +488,38 @@ export function JobReportStatusBadge({ status }: { status: JobReportStatus }) {
 export function CandidateDocumentTypeBadge({ type }: { type: CandidateDocumentType }) {
   return (
     <Badge tone={candidateDocumentTypeTones[type]}>{CANDIDATE_DOCUMENT_TYPE_LABELS[type]}</Badge>
+  );
+}
+
+// ---------------------------------------------------------------------------
+// Phase 6.6
+// ---------------------------------------------------------------------------
+
+const candidateDocumentReportStatusTones: Record<CandidateDocumentReportStatus, BadgeTone> = {
+  open: "amber",
+  reviewing: "blue",
+  resolved: "green",
+  dismissed: "slate",
+};
+
+const companyInvitationStatusTones: Record<CompanyInvitationStatus, BadgeTone> = {
+  pending: "amber",
+  accepted: "green",
+  declined: "red",
+  expired: "slate",
+  revoked: "slate",
+};
+
+export function CandidateDocumentReportStatusBadge({ status }: { status: CandidateDocumentReportStatus }) {
+  return (
+    <Badge tone={candidateDocumentReportStatusTones[status]}>
+      {CANDIDATE_DOCUMENT_REPORT_STATUS_LABELS[status]}
+    </Badge>
+  );
+}
+
+export function CompanyInvitationStatusBadge({ status }: { status: CompanyInvitationStatus }) {
+  return (
+    <Badge tone={companyInvitationStatusTones[status]}>{COMPANY_INVITATION_STATUS_LABELS[status]}</Badge>
   );
 }

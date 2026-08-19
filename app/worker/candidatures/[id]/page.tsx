@@ -12,15 +12,23 @@ import { ApplicationDraftForm } from "@/components/jobs/application-draft-form";
 import { WithdrawApplicationButton } from "@/components/jobs/withdraw-application-button";
 import { RespondToInterviewButtons } from "@/components/jobs/respond-to-interview-buttons";
 import { RespondToOfferButtons } from "@/components/jobs/respond-to-offer-buttons";
+import { StartJobConversationButton } from "@/components/jobs/start-job-conversation-button";
 import { EMPLOYMENT_TYPE_LABELS, JOB_INTERVIEW_TYPE_LABELS } from "@/lib/constants";
 import type {
+  ApplicationEvent,
+  CandidateDocument,
   Company,
   JobApplication,
   JobApplicationAnswer,
+  JobApplicationDocument,
   JobApplicationQuestion,
   JobInterview,
   JobOffer,
   JobPost,
+  Worker,
+  WorkerEducation,
+  WorkerExperience,
+  WorkerSkillWithSkill,
 } from "@/types";
 
 export const metadata: Metadata = { title: "Ma candidature" };
@@ -28,6 +36,21 @@ export const metadata: Metadata = { title: "Ma candidature" };
 interface ApplicationDetail extends JobApplication {
   job_post: JobPost & { company: Company };
 }
+
+const EVENT_LABELS: Record<string, string> = {
+  draft_started: "Brouillon créé",
+  submitted: "Candidature envoyée",
+  viewed: "Consultée par l'entreprise",
+  withdrawn: "Candidature retirée",
+  status_under_review: "En cours d'examen",
+  status_shortlisted: "Présélectionné(e)",
+  status_interview: "Passage en entretien",
+  status_finalist: "Passage en finaliste",
+  status_offered: "Offre envoyée",
+  status_hired: "Embauché(e)",
+  status_rejected: "Candidature non retenue",
+  status_withdrawn: "Candidature retirée",
+};
 
 export default async function WorkerApplicationDetailPage({
   params,
@@ -51,7 +74,25 @@ export default async function WorkerApplicationDetailPage({
 
   const application = data as unknown as ApplicationDetail;
 
-  const [{ data: questions }, { data: answers }, { data: interviews }, { data: offers }] = await Promise.all([
+  const { data: worker } = await supabase
+    .from("workers")
+    .select("*")
+    .eq("profile_id", profile.id)
+    .maybeSingle();
+  const workerRow = worker as Worker | null;
+
+  const [
+    { data: questions },
+    { data: answers },
+    { data: interviews },
+    { data: offers },
+    { data: events },
+    { data: attachedDocs },
+    { data: candidateDocuments },
+    { data: skills },
+    { data: experiences },
+    { data: education },
+  ] = await Promise.all([
     supabase
       .from("job_application_questions")
       .select("*")
@@ -64,14 +105,37 @@ export default async function WorkerApplicationDetailPage({
       .eq("application_id", application.id)
       .order("scheduled_at", { ascending: false }),
     supabase.from("job_offers").select("*").eq("application_id", application.id).order("created_at", { ascending: false }),
+    supabase
+      .from("application_events")
+      .select("*")
+      .eq("application_id", application.id)
+      .order("created_at", { ascending: false }),
+    supabase.from("job_application_documents").select("*").eq("application_id", application.id),
+    supabase.from("candidate_documents").select("*").eq("applicant_id", profile.id).order("created_at", { ascending: false }),
+    workerRow
+      ? supabase.from("worker_skills").select("*, skill:skills(*)").eq("worker_id", workerRow.id)
+      : Promise.resolve({ data: [] }),
+    workerRow
+      ? supabase.from("worker_experiences").select("*").eq("worker_id", workerRow.id).order("start_date", { ascending: false })
+      : Promise.resolve({ data: [] }),
+    workerRow
+      ? supabase.from("worker_education").select("*").eq("worker_id", workerRow.id).order("start_year", { ascending: false })
+      : Promise.resolve({ data: [] }),
   ]);
 
   const questionList = (questions ?? []) as JobApplicationQuestion[];
   const answerList = (answers ?? []) as JobApplicationAnswer[];
   const interviewList = (interviews ?? []) as JobInterview[];
   const offerList = (offers ?? []) as JobOffer[];
+  const eventList = (events ?? []) as ApplicationEvent[];
+  const attachedDocList = (attachedDocs ?? []) as JobApplicationDocument[];
+  const documentList = (candidateDocuments ?? []) as CandidateDocument[];
+  const skillList = (skills ?? []) as unknown as WorkerSkillWithSkill[];
+  const experienceList = (experiences ?? []) as WorkerExperience[];
+  const educationList = (education ?? []) as WorkerEducation[];
 
   const canWithdraw = !["hired", "withdrawn"].includes(application.status);
+  const attachedCv = attachedDocList.find((d) => d.role === "cv");
 
   return (
     <div className="space-y-6">
@@ -91,6 +155,15 @@ export default async function WorkerApplicationDetailPage({
           <CardContent>
             <ApplicationDraftForm
               applicationId={application.id}
+              jobTitle={application.job_post?.title ?? ""}
+              companyName={application.job_post?.company?.name ?? ""}
+              candidateName={`${profile.first_name} ${profile.last_name}`}
+              professionalTitle={workerRow?.professional_title ?? null}
+              skillNames={skillList.map((s) => s.skill.name)}
+              experienceSummaries={experienceList.map((e) => `${e.job_title} — ${e.company_name}`)}
+              educationSummaries={educationList.map((e) => `${e.qualification} — ${e.institution}`)}
+              candidateDocuments={documentList}
+              initialDocumentId={attachedCv?.document_id ?? documentList.find((d) => d.is_primary)?.id ?? null}
               initialCoverMessage={application.cover_message ?? ""}
               initialSalaryExpectation={application.salary_expectation}
               initialAvailableFrom={application.available_from ?? ""}
@@ -108,6 +181,11 @@ export default async function WorkerApplicationDetailPage({
                 <p className="mt-1 whitespace-pre-line text-sm text-slate-700">{application.cover_message}</p>
               </div>
             )}
+            {attachedCv && (
+              <p className="text-sm text-slate-600">
+                CV utilisé : {attachedCv.snapshot_file_name ?? "document joint"}
+              </p>
+            )}
             {answerList.length > 0 && (
               <div className="space-y-3 border-t border-slate-100 pt-4">
                 <p className="text-sm font-semibold text-slate-900">Vos réponses</p>
@@ -123,11 +201,29 @@ export default async function WorkerApplicationDetailPage({
                 })}
               </div>
             )}
-            {canWithdraw && (
-              <div className="border-t border-slate-100 pt-4">
-                <WithdrawApplicationButton applicationId={application.id} />
-              </div>
-            )}
+            <div className="flex flex-wrap items-center gap-3 border-t border-slate-100 pt-4">
+              <StartJobConversationButton relatedType="job_application" relatedId={application.id} />
+              {canWithdraw && <WithdrawApplicationButton applicationId={application.id} />}
+            </div>
+          </CardContent>
+        </Card>
+      )}
+
+      {eventList.length > 0 && (
+        <Card>
+          <CardContent>
+            <h2 className="mb-3 text-sm font-semibold text-slate-900">Historique</h2>
+            <ol className="space-y-2 border-l border-slate-200 pl-4">
+              {eventList.map((event) => (
+                <li key={event.id} className="text-sm">
+                  <p className="text-slate-800">{EVENT_LABELS[event.event_type] ?? event.event_type}</p>
+                  <p className="text-xs text-slate-400">{new Date(event.created_at).toLocaleString("fr-FR")}</p>
+                  {typeof event.metadata?.note === "string" && event.metadata.note && (
+                    <p className="mt-0.5 text-sm text-slate-600">{event.metadata.note}</p>
+                  )}
+                </li>
+              ))}
+            </ol>
           </CardContent>
         </Card>
       )}

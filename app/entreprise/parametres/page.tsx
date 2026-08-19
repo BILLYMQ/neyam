@@ -12,12 +12,19 @@ export default async function EntrepriseSettingsPage() {
   const ctx = await requireCompanyContext();
   const supabase = await createClient();
 
-  const { data: members } = await supabase
-    .from("company_members")
-    .select("profile_id, role, profile:profiles(first_name, last_name, email)")
-    .eq("company_id", ctx.companyId)
-    .eq("status", "active")
-    .order("created_at");
+  const [{ data: members }, { data: invitations }] = await Promise.all([
+    supabase
+      .from("company_members")
+      .select("profile_id, role, profile:profiles(first_name, last_name, email)")
+      .eq("company_id", ctx.companyId)
+      .eq("status", "active")
+      .order("created_at"),
+    supabase
+      .from("company_member_invitations")
+      .select("id, email, role, status")
+      .eq("company_id", ctx.companyId)
+      .order("created_at", { ascending: false }),
+  ]);
 
   const memberList = (members ?? []) as unknown as {
     profile_id: string;
@@ -71,7 +78,7 @@ export default async function EntrepriseSettingsPage() {
       <Card>
         <CardContent>
           <h2 className="mb-4 text-sm font-semibold text-slate-900">Équipe</h2>
-          <CompanyMembersManager companyId={ctx.companyId} members={memberList} />
+          <CompanyMembersManager companyId={ctx.companyId} members={memberList} invitations={invitations ?? []} />
         </CardContent>
       </Card>
     </div>

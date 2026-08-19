@@ -12,7 +12,7 @@ import {
   workerEducationSchema,
   workerExperienceSchema,
 } from "@/lib/validations/jobs";
-import type { ActionResult, JobApplicationStatus, JobPostStatus } from "@/types";
+import type { ActionResult, JobApplicationStatus, JobPostStatus, JobRejectionReason } from "@/types";
 
 async function getOwnWorkerId(
   supabase: Awaited<ReturnType<typeof createClient>>,
@@ -343,12 +343,14 @@ export async function updateApplicationStatusAction(
   applicationId: string,
   status: JobApplicationStatus,
   note?: string,
+  reasonInternal?: JobRejectionReason,
 ): Promise<ActionResult> {
   const supabase = await createClient();
   const { error } = await supabase.rpc("update_application_status", {
     p_application_id: applicationId,
     p_status: status,
     p_note: note || null,
+    p_reason_internal: reasonInternal || null,
   });
 
   if (error) {
