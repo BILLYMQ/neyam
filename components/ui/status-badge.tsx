@@ -2,13 +2,21 @@ import { Badge, type BadgeTone } from "@/components/ui/badge";
 import {
   ACCOUNT_STATUS_LABELS,
   BADGE_STATUS_LABELS,
+  CANDIDATE_DOCUMENT_TYPE_LABELS,
   CERTIFICATION_STATUS_LABELS,
+  COMPANY_VERIFICATION_STATUS_LABELS,
   DISPUTE_PRIORITY_LABELS,
   DISPUTE_STATUS_LABELS,
   DOCUMENT_STATUS_LABELS,
   EARNING_STATUS_LABELS,
   ENROLLMENT_STATUS_LABELS,
   INVOICE_STATUS_LABELS,
+  JOB_APPLICATION_STATUS_LABELS,
+  JOB_INTERVIEW_STATUS_LABELS,
+  JOB_INVITATION_STATUS_LABELS,
+  JOB_OFFER_STATUS_LABELS,
+  JOB_POST_STATUS_LABELS,
+  JOB_REPORT_STATUS_LABELS,
   MISSION_PAYMENT_STATUS_LABELS,
   MISSION_STATUS_LABELS,
   PAYMENT_STATUS_LABELS,
@@ -18,6 +26,8 @@ import {
   QUOTE_STATUS_LABELS,
   REQUEST_URGENCY_LABELS,
   SERVICE_REQUEST_STATUS_LABELS,
+  STAFFING_CANDIDATE_STATUS_LABELS,
+  STAFFING_REQUEST_STATUS_LABELS,
   TRAINING_PROGRESS_STATUS_LABELS,
   UNIFORM_ORDER_STATUS_LABELS,
   WORKER_PRESENCE_LABELS,
@@ -26,12 +36,20 @@ import {
 import type {
   AccountStatus,
   BadgeStatus,
+  CandidateDocumentType,
   CertificationStatus,
+  CompanyVerificationStatus,
   DisputePriority,
   DisputeStatus,
   EarningStatus,
   EnrollmentStatus,
   InvoiceStatus,
+  JobApplicationStatus,
+  JobInterviewStatus,
+  JobInvitationStatus,
+  JobOfferStatus,
+  JobPostStatus,
+  JobReportStatus,
   MissionPaymentStatus,
   MissionStatus,
   PaymentStatus,
@@ -41,6 +59,8 @@ import type {
   QuoteStatus,
   RequestUrgency,
   ServiceRequestStatus,
+  StaffingCandidateStatus,
+  StaffingRequestStatus,
   TrainingProgressStatus,
   UniformOrderStatus,
   WorkerDocumentStatus,
@@ -316,4 +336,152 @@ export function PhysicalCardStatusBadge({ status }: { status: PhysicalCardStatus
 
 export function UniformOrderStatusBadge({ status }: { status: UniformOrderStatus }) {
   return <Badge tone={uniformOrderStatusTones[status]}>{UNIFORM_ORDER_STATUS_LABELS[status]}</Badge>;
+}
+
+// ---------------------------------------------------------------------------
+// Phase 6.5 — NEYAM Emploi
+// ---------------------------------------------------------------------------
+
+const jobPostStatusTones: Record<JobPostStatus, BadgeTone> = {
+  draft: "slate",
+  pending_review: "amber",
+  published: "green",
+  paused: "amber",
+  closed: "slate",
+  filled: "blue",
+  rejected: "red",
+  archived: "slate",
+};
+
+const companyVerificationStatusTones: Record<CompanyVerificationStatus, BadgeTone> = {
+  pending: "amber",
+  verified: "green",
+  rejected: "red",
+  suspended: "red",
+};
+
+const jobApplicationStatusTones: Record<JobApplicationStatus, BadgeTone> = {
+  draft: "slate",
+  submitted: "blue",
+  under_review: "amber",
+  shortlisted: "blue",
+  interview: "blue",
+  finalist: "blue",
+  offered: "green",
+  hired: "green",
+  rejected: "red",
+  withdrawn: "slate",
+};
+
+const jobInvitationStatusTones: Record<JobInvitationStatus, BadgeTone> = {
+  pending: "amber",
+  accepted: "green",
+  declined: "red",
+  expired: "slate",
+};
+
+const jobInterviewStatusTones: Record<JobInterviewStatus, BadgeTone> = {
+  proposed: "amber",
+  confirmed: "blue",
+  completed: "green",
+  cancelled: "red",
+  no_show: "red",
+  rescheduled: "amber",
+};
+
+const jobOfferStatusTones: Record<JobOfferStatus, BadgeTone> = {
+  draft: "slate",
+  sent: "blue",
+  accepted: "green",
+  declined: "red",
+  expired: "slate",
+  withdrawn: "slate",
+};
+
+const staffingRequestStatusTones: Record<StaffingRequestStatus, BadgeTone> = {
+  draft: "slate",
+  submitted: "blue",
+  reviewing: "amber",
+  sourcing: "amber",
+  shortlist_ready: "blue",
+  approved: "blue",
+  staffed: "green",
+  completed: "green",
+  cancelled: "red",
+};
+
+const staffingCandidateStatusTones: Record<StaffingCandidateStatus, BadgeTone> = {
+  proposed: "amber",
+  accepted: "green",
+  declined: "red",
+  replaced: "slate",
+};
+
+const jobReportStatusTones: Record<JobReportStatus, BadgeTone> = {
+  open: "amber",
+  reviewing: "blue",
+  resolved: "green",
+  dismissed: "slate",
+};
+
+const candidateDocumentTypeTones: Record<CandidateDocumentType, BadgeTone> = {
+  cv: "blue",
+  cover_letter: "blue",
+  diploma: "slate",
+  certificate: "slate",
+  reference: "slate",
+};
+
+export function JobPostStatusBadge({ status }: { status: JobPostStatus }) {
+  return <Badge tone={jobPostStatusTones[status]}>{JOB_POST_STATUS_LABELS[status]}</Badge>;
+}
+
+export function CompanyVerificationStatusBadge({ status }: { status: CompanyVerificationStatus }) {
+  return (
+    <Badge tone={companyVerificationStatusTones[status]}>
+      {COMPANY_VERIFICATION_STATUS_LABELS[status]}
+    </Badge>
+  );
+}
+
+export function JobApplicationStatusBadge({ status }: { status: JobApplicationStatus }) {
+  return (
+    <Badge tone={jobApplicationStatusTones[status]}>{JOB_APPLICATION_STATUS_LABELS[status]}</Badge>
+  );
+}
+
+export function JobInvitationStatusBadge({ status }: { status: JobInvitationStatus }) {
+  return <Badge tone={jobInvitationStatusTones[status]}>{JOB_INVITATION_STATUS_LABELS[status]}</Badge>;
+}
+
+export function JobInterviewStatusBadge({ status }: { status: JobInterviewStatus }) {
+  return <Badge tone={jobInterviewStatusTones[status]}>{JOB_INTERVIEW_STATUS_LABELS[status]}</Badge>;
+}
+
+export function JobOfferStatusBadge({ status }: { status: JobOfferStatus }) {
+  return <Badge tone={jobOfferStatusTones[status]}>{JOB_OFFER_STATUS_LABELS[status]}</Badge>;
+}
+
+export function StaffingRequestStatusBadge({ status }: { status: StaffingRequestStatus }) {
+  return (
+    <Badge tone={staffingRequestStatusTones[status]}>{STAFFING_REQUEST_STATUS_LABELS[status]}</Badge>
+  );
+}
+
+export function StaffingCandidateStatusBadge({ status }: { status: StaffingCandidateStatus }) {
+  return (
+    <Badge tone={staffingCandidateStatusTones[status]}>
+      {STAFFING_CANDIDATE_STATUS_LABELS[status]}
+    </Badge>
+  );
+}
+
+export function JobReportStatusBadge({ status }: { status: JobReportStatus }) {
+  return <Badge tone={jobReportStatusTones[status]}>{JOB_REPORT_STATUS_LABELS[status]}</Badge>;
+}
+
+export function CandidateDocumentTypeBadge({ type }: { type: CandidateDocumentType }) {
+  return (
+    <Badge tone={candidateDocumentTypeTones[type]}>{CANDIDATE_DOCUMENT_TYPE_LABELS[type]}</Badge>
+  );
 }

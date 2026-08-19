@@ -3,17 +3,32 @@ import type {
   AssignmentResponse,
   AvailabilityStatus,
   BadgeStatus,
+  CandidateDocumentType,
   CertificationStatus,
   CommissionType,
+  CompanyMemberRole,
+  CompanyMemberStatus,
+  CompanyVerificationStatus,
   DeliveryMode,
   DisputeCategory,
   DisputePriority,
   DisputeStatus,
   EarningStatus,
+  EmploymentType,
   EnrollmentStatus,
   EvidenceType,
   InvoiceStatus,
+  JobApplicationQuestionType,
+  JobApplicationStatus,
+  JobInterviewStatus,
+  JobInterviewType,
+  JobInvitationStatus,
+  JobOfferStatus,
+  JobPostStatus,
+  JobReportReason,
+  JobReportStatus,
   LocationShareStatus,
+  MediaConsentStatus,
   MissionPaymentStatus,
   MissionStatus,
   NotificationType,
@@ -26,8 +41,11 @@ import type {
   QuestionType,
   QuoteStatus,
   RequestUrgency,
+  SalaryPeriod,
   ServiceRequestStatus,
   SkillLevel,
+  StaffingCandidateStatus,
+  StaffingRequestStatus,
   TrainingProgressStatus,
   UniformOrderStatus,
   UserRole,
@@ -36,6 +54,7 @@ import type {
   WorkerOnboardingStatus,
   WorkerPresenceStatus,
   WorkerVerificationStatus,
+  WorkplaceType,
 } from "@/types/database";
 
 export type {
@@ -43,17 +62,32 @@ export type {
   AssignmentResponse,
   AvailabilityStatus,
   BadgeStatus,
+  CandidateDocumentType,
   CertificationStatus,
   CommissionType,
+  CompanyMemberRole,
+  CompanyMemberStatus,
+  CompanyVerificationStatus,
   DeliveryMode,
   DisputeCategory,
   DisputePriority,
   DisputeStatus,
   EarningStatus,
+  EmploymentType,
   EnrollmentStatus,
   EvidenceType,
   InvoiceStatus,
+  JobApplicationQuestionType,
+  JobApplicationStatus,
+  JobInterviewStatus,
+  JobInterviewType,
+  JobInvitationStatus,
+  JobOfferStatus,
+  JobPostStatus,
+  JobReportReason,
+  JobReportStatus,
   LocationShareStatus,
+  MediaConsentStatus,
   MissionPaymentStatus,
   MissionStatus,
   NotificationType,
@@ -66,8 +100,11 @@ export type {
   QuestionType,
   QuoteStatus,
   RequestUrgency,
+  SalaryPeriod,
   ServiceRequestStatus,
   SkillLevel,
+  StaffingCandidateStatus,
+  StaffingRequestStatus,
   TrainingProgressStatus,
   UniformOrderStatus,
   UserRole,
@@ -76,6 +113,7 @@ export type {
   WorkerOnboardingStatus,
   WorkerPresenceStatus,
   WorkerVerificationStatus,
+  WorkplaceType,
 };
 
 /** Rôles pouvant être choisis publiquement depuis /inscription. */
@@ -787,4 +825,331 @@ export interface PlatformSettingRow {
   value: unknown;
   updated_at: string;
   updated_by: string | null;
+}
+
+// ---------------------------------------------------------------------------
+// Phase 6.5 — NEYAM Emploi (offres, candidatures, placement)
+// ---------------------------------------------------------------------------
+
+export interface Company {
+  id: string;
+  name: string;
+  slug: string;
+  description: string | null;
+  industry: string | null;
+  registration_number: string | null;
+  city: string | null;
+  district: string | null;
+  address: string | null;
+  phone: string | null;
+  email: string | null;
+  website: string | null;
+  logo_path: string | null;
+  verification_status: CompanyVerificationStatus;
+  account_status: AccountStatus;
+  created_by: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface CompanyMember {
+  company_id: string;
+  profile_id: string;
+  role: CompanyMemberRole;
+  status: CompanyMemberStatus;
+  created_at: string;
+}
+
+export interface JobPost {
+  id: string;
+  company_id: string;
+  created_by: string | null;
+  category_id: string | null;
+  title: string;
+  slug: string;
+  description: string;
+  responsibilities: string | null;
+  employment_type: EmploymentType;
+  workplace_type: WorkplaceType;
+  city: string | null;
+  district: string | null;
+  latitude: number | null;
+  longitude: number | null;
+  salary_min: number | null;
+  salary_max: number | null;
+  salary_period: SalaryPeriod;
+  currency: string;
+  positions_available: number;
+  positions_filled: number;
+  experience_years_min: number | null;
+  education_level: string | null;
+  application_deadline: string | null;
+  expected_start_date: string | null;
+  status: JobPostStatus;
+  published_at: string | null;
+  closed_at: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface JobPostSkill {
+  job_post_id: string;
+  skill_id: string;
+  required: boolean;
+  importance: number;
+  minimum_years: number | null;
+}
+
+export interface JobApplication {
+  id: string;
+  job_post_id: string;
+  applicant_id: string;
+  application_number: string | null;
+  status: JobApplicationStatus;
+  cover_message: string | null;
+  salary_expectation: number | null;
+  available_from: string | null;
+  submitted_at: string | null;
+  reviewed_at: string | null;
+  withdrawn_at: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface ApplicationEvent {
+  id: string;
+  application_id: string;
+  actor_profile_id: string | null;
+  event_type: string;
+  metadata: Record<string, unknown>;
+  created_at: string;
+}
+
+export interface JobApplicationQuestion {
+  id: string;
+  job_post_id: string;
+  question: string;
+  question_type: JobApplicationQuestionType;
+  options: unknown;
+  required: boolean;
+  position: number;
+}
+
+export interface JobApplicationAnswer {
+  id: string;
+  application_id: string;
+  question_id: string;
+  answer_text: string | null;
+  answer_number: number | null;
+  answer_options: unknown;
+  created_at: string;
+}
+
+export interface CandidateDocument {
+  id: string;
+  applicant_id: string;
+  application_id: string | null;
+  document_type: CandidateDocumentType;
+  storage_path: string;
+  file_name: string | null;
+  created_at: string;
+}
+
+export interface WorkerExperience {
+  id: string;
+  worker_id: string;
+  job_title: string;
+  company_name: string;
+  city: string | null;
+  start_date: string;
+  end_date: string | null;
+  currently_working: boolean;
+  description: string | null;
+  reference_available: boolean;
+  created_at: string;
+}
+
+export interface WorkerEducation {
+  id: string;
+  worker_id: string;
+  institution: string;
+  qualification: string;
+  field_of_study: string | null;
+  city: string | null;
+  start_year: number | null;
+  end_year: number | null;
+  description: string | null;
+  created_at: string;
+}
+
+export interface JobPreferences {
+  worker_id: string;
+  employment_status: string | null;
+  actively_looking: boolean;
+  available_from: string | null;
+  preferred_cities: string[];
+  preferred_employment_types: EmploymentType[];
+  minimum_salary: number | null;
+  willing_to_relocate: boolean;
+  remote_allowed: boolean;
+  profile_visible_to_recruiters: boolean;
+  updated_at: string;
+}
+
+export interface JobInvitation {
+  id: string;
+  job_post_id: string;
+  worker_id: string;
+  invited_by: string | null;
+  status: JobInvitationStatus;
+  message: string | null;
+  created_at: string;
+  responded_at: string | null;
+}
+
+export interface JobInterview {
+  id: string;
+  application_id: string;
+  scheduled_by: string | null;
+  interview_type: JobInterviewType;
+  scheduled_at: string;
+  duration_minutes: number;
+  location: string | null;
+  meeting_url: string | null;
+  status: JobInterviewStatus;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface JobInterviewNote {
+  interview_id: string;
+  notes: string;
+  updated_by: string | null;
+  updated_at: string;
+}
+
+export interface JobOffer {
+  id: string;
+  application_id: string;
+  company_id: string;
+  salary: number;
+  currency: string;
+  employment_type: EmploymentType;
+  start_date: string | null;
+  message: string | null;
+  status: JobOfferStatus;
+  expires_at: string | null;
+  created_at: string;
+  responded_at: string | null;
+}
+
+export interface StaffingRequest {
+  id: string;
+  company_id: string;
+  category_id: string | null;
+  created_by: string | null;
+  title: string;
+  description: string | null;
+  number_of_workers: number;
+  city: string | null;
+  district: string | null;
+  start_date: string | null;
+  end_date: string | null;
+  schedule_description: string | null;
+  budget_per_worker: number | null;
+  employment_mode: EmploymentType;
+  status: StaffingRequestStatus;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface StaffingCandidate {
+  id: string;
+  staffing_request_id: string;
+  worker_id: string;
+  status: StaffingCandidateStatus;
+  proposed_at: string;
+  accepted_at: string | null;
+}
+
+export interface MediaConsent {
+  id: string;
+  worker_id: string;
+  related_type: string | null;
+  related_id: string | null;
+  usage_scope: string;
+  platforms: string[];
+  valid_from: string;
+  valid_until: string | null;
+  status: MediaConsentStatus;
+  consented_at: string;
+  withdrawn_at: string | null;
+}
+
+export interface JobReport {
+  id: string;
+  job_post_id: string;
+  reported_by: string | null;
+  reason: JobReportReason;
+  details: string | null;
+  status: JobReportStatus;
+  resolved_by: string | null;
+  resolution_notes: string | null;
+  created_at: string;
+  resolved_at: string | null;
+}
+
+export interface CompanyFavoriteCandidate {
+  company_id: string;
+  worker_id: string;
+  saved_by: string | null;
+  created_at: string;
+}
+
+export interface JobAlert {
+  id: string;
+  profile_id: string;
+  job_title_keyword: string | null;
+  city: string | null;
+  employment_type: EmploymentType | null;
+  minimum_salary: number | null;
+  frequency: string;
+  created_at: string;
+}
+
+export interface JobCandidateSearchResult {
+  worker_id: string;
+  profile_id: string;
+  first_name: string;
+  last_name: string;
+  professional_title: string | null;
+  city: string | null;
+  district: string | null;
+  years_experience: number | null;
+  presence_status: WorkerPresenceStatus;
+  primary_skill_name: string | null;
+  avg_rating: number | null;
+  review_count: number;
+  has_active_badge: boolean;
+  has_matching_certification: boolean;
+  matches_skill: boolean;
+  matches_city: boolean;
+  meets_experience: boolean;
+  actively_looking: boolean;
+  score: number;
+  total_count: number;
+}
+
+export interface JobMatchResult {
+  job_post_id: string;
+  title: string;
+  company_name: string;
+  city: string | null;
+  employment_type: EmploymentType;
+  salary_min: number | null;
+  salary_max: number | null;
+  matches_skill: boolean;
+  matches_city: boolean;
+  score: number;
+  total_count: number;
 }

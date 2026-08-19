@@ -104,7 +104,19 @@ export type NotificationType =
   | "badge_suspended"
   | "badge_expiring"
   | "uniform_order_ready"
-  | "message_received";
+  | "message_received"
+  | "job_published"
+  | "application_submitted"
+  | "application_viewed"
+  | "application_shortlisted"
+  | "application_rejected"
+  | "job_invitation"
+  | "interview_proposed"
+  | "interview_confirmed"
+  | "job_offer_received"
+  | "job_offer_accepted"
+  | "hired"
+  | "staffing_candidate_selected";
 
 // ---------------------------------------------------------------------------
 // Phase 3 — tarification, paiements, revenus, avis, litiges
@@ -200,6 +212,103 @@ export type UniformOrderStatus =
 // ---------------------------------------------------------------------------
 
 export type LocationShareStatus = "active" | "stopped" | "expired";
+
+// ---------------------------------------------------------------------------
+// Phase 6.5 — NEYAM Emploi (offres, candidatures, placement)
+// ---------------------------------------------------------------------------
+
+export type EmploymentType =
+  | "permanent"
+  | "fixed_term"
+  | "temporary"
+  | "part_time"
+  | "internship"
+  | "apprenticeship"
+  | "freelance"
+  | "daily"
+  | "seasonal";
+
+export type WorkplaceType = "onsite" | "hybrid" | "remote";
+
+export type SalaryPeriod = "hourly" | "daily" | "weekly" | "monthly" | "yearly";
+
+export type JobPostStatus =
+  | "draft"
+  | "pending_review"
+  | "published"
+  | "paused"
+  | "closed"
+  | "filled"
+  | "rejected"
+  | "archived";
+
+export type CompanyVerificationStatus = "pending" | "verified" | "rejected" | "suspended";
+
+export type CompanyMemberRole = "owner" | "recruiter" | "manager" | "viewer";
+
+export type CompanyMemberStatus = "active" | "invited" | "removed";
+
+export type JobApplicationStatus =
+  | "draft"
+  | "submitted"
+  | "under_review"
+  | "shortlisted"
+  | "interview"
+  | "finalist"
+  | "offered"
+  | "hired"
+  | "rejected"
+  | "withdrawn";
+
+export type JobApplicationQuestionType =
+  | "text"
+  | "textarea"
+  | "yes_no"
+  | "single_choice"
+  | "multiple_choice"
+  | "number";
+
+export type JobInvitationStatus = "pending" | "accepted" | "declined" | "expired";
+
+export type JobInterviewType = "in_person" | "phone" | "video";
+
+export type JobInterviewStatus =
+  | "proposed"
+  | "confirmed"
+  | "completed"
+  | "cancelled"
+  | "no_show"
+  | "rescheduled";
+
+export type JobOfferStatus = "draft" | "sent" | "accepted" | "declined" | "expired" | "withdrawn";
+
+export type StaffingRequestStatus =
+  | "draft"
+  | "submitted"
+  | "reviewing"
+  | "sourcing"
+  | "shortlist_ready"
+  | "approved"
+  | "staffed"
+  | "completed"
+  | "cancelled";
+
+export type StaffingCandidateStatus = "proposed" | "accepted" | "declined" | "replaced";
+
+export type MediaConsentStatus = "active" | "withdrawn" | "expired";
+
+export type JobReportReason =
+  | "fraud"
+  | "misleading_salary"
+  | "abusive_content"
+  | "discrimination"
+  | "illegal_request"
+  | "fake_employer"
+  | "other";
+
+export type JobReportStatus = "open" | "reviewing" | "resolved" | "dismissed";
+
+export type CandidateDocumentType = "cv" | "cover_letter" | "diploma" | "certificate" | "reference";
 
 export interface Database {
   public: {
@@ -1210,6 +1319,450 @@ export interface Database {
         Update: Partial<Database["public"]["Tables"]["platform_settings"]["Row"]>;
         Relationships: [];
       };
+      companies: {
+        Row: {
+          id: string;
+          name: string;
+          slug: string;
+          description: string | null;
+          industry: string | null;
+          registration_number: string | null;
+          city: string | null;
+          district: string | null;
+          address: string | null;
+          phone: string | null;
+          email: string | null;
+          website: string | null;
+          logo_path: string | null;
+          verification_status: CompanyVerificationStatus;
+          account_status: AccountStatus;
+          created_by: string | null;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: Partial<Database["public"]["Tables"]["companies"]["Row"]> & { name: string; slug: string };
+        Update: Partial<Database["public"]["Tables"]["companies"]["Row"]>;
+        Relationships: [];
+      };
+      company_members: {
+        Row: {
+          company_id: string;
+          profile_id: string;
+          role: CompanyMemberRole;
+          status: CompanyMemberStatus;
+          created_at: string;
+        };
+        Insert: Partial<Database["public"]["Tables"]["company_members"]["Row"]> & {
+          company_id: string;
+          profile_id: string;
+        };
+        Update: Partial<Database["public"]["Tables"]["company_members"]["Row"]>;
+        Relationships: [];
+      };
+      job_posts: {
+        Row: {
+          id: string;
+          company_id: string;
+          created_by: string | null;
+          category_id: string | null;
+          title: string;
+          slug: string;
+          description: string;
+          responsibilities: string | null;
+          employment_type: EmploymentType;
+          workplace_type: WorkplaceType;
+          city: string | null;
+          district: string | null;
+          latitude: number | null;
+          longitude: number | null;
+          salary_min: number | null;
+          salary_max: number | null;
+          salary_period: SalaryPeriod;
+          currency: string;
+          positions_available: number;
+          positions_filled: number;
+          experience_years_min: number | null;
+          education_level: string | null;
+          application_deadline: string | null;
+          expected_start_date: string | null;
+          status: JobPostStatus;
+          published_at: string | null;
+          closed_at: string | null;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: Partial<Database["public"]["Tables"]["job_posts"]["Row"]> & {
+          company_id: string;
+          title: string;
+          slug: string;
+          description: string;
+          employment_type: EmploymentType;
+        };
+        Update: Partial<Database["public"]["Tables"]["job_posts"]["Row"]>;
+        Relationships: [];
+      };
+      job_post_skills: {
+        Row: {
+          job_post_id: string;
+          skill_id: string;
+          required: boolean;
+          importance: number;
+          minimum_years: number | null;
+        };
+        Insert: Partial<Database["public"]["Tables"]["job_post_skills"]["Row"]> & {
+          job_post_id: string;
+          skill_id: string;
+        };
+        Update: Partial<Database["public"]["Tables"]["job_post_skills"]["Row"]>;
+        Relationships: [];
+      };
+      job_post_favorites: {
+        Row: { profile_id: string; job_post_id: string; created_at: string };
+        Insert: Partial<Database["public"]["Tables"]["job_post_favorites"]["Row"]> & {
+          profile_id: string;
+          job_post_id: string;
+        };
+        Update: Partial<Database["public"]["Tables"]["job_post_favorites"]["Row"]>;
+        Relationships: [];
+      };
+      job_applications: {
+        Row: {
+          id: string;
+          job_post_id: string;
+          applicant_id: string;
+          application_number: string | null;
+          status: JobApplicationStatus;
+          cover_message: string | null;
+          salary_expectation: number | null;
+          available_from: string | null;
+          submitted_at: string | null;
+          reviewed_at: string | null;
+          withdrawn_at: string | null;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: Partial<Database["public"]["Tables"]["job_applications"]["Row"]> & {
+          job_post_id: string;
+          applicant_id: string;
+        };
+        Update: Partial<Database["public"]["Tables"]["job_applications"]["Row"]>;
+        Relationships: [];
+      };
+      application_events: {
+        Row: {
+          id: string;
+          application_id: string;
+          actor_profile_id: string | null;
+          event_type: string;
+          metadata: Record<string, unknown>;
+          created_at: string;
+        };
+        Insert: Partial<Database["public"]["Tables"]["application_events"]["Row"]> & {
+          application_id: string;
+          event_type: string;
+        };
+        Update: Partial<Database["public"]["Tables"]["application_events"]["Row"]>;
+        Relationships: [];
+      };
+      job_application_questions: {
+        Row: {
+          id: string;
+          job_post_id: string;
+          question: string;
+          question_type: JobApplicationQuestionType;
+          options: unknown;
+          required: boolean;
+          position: number;
+        };
+        Insert: Partial<Database["public"]["Tables"]["job_application_questions"]["Row"]> & {
+          job_post_id: string;
+          question: string;
+          question_type: JobApplicationQuestionType;
+        };
+        Update: Partial<Database["public"]["Tables"]["job_application_questions"]["Row"]>;
+        Relationships: [];
+      };
+      job_application_answers: {
+        Row: {
+          id: string;
+          application_id: string;
+          question_id: string;
+          answer_text: string | null;
+          answer_number: number | null;
+          answer_options: unknown;
+          created_at: string;
+        };
+        Insert: Partial<Database["public"]["Tables"]["job_application_answers"]["Row"]> & {
+          application_id: string;
+          question_id: string;
+        };
+        Update: Partial<Database["public"]["Tables"]["job_application_answers"]["Row"]>;
+        Relationships: [];
+      };
+      candidate_documents: {
+        Row: {
+          id: string;
+          applicant_id: string;
+          application_id: string | null;
+          document_type: CandidateDocumentType;
+          storage_path: string;
+          file_name: string | null;
+          created_at: string;
+        };
+        Insert: Partial<Database["public"]["Tables"]["candidate_documents"]["Row"]> & {
+          applicant_id: string;
+          document_type: CandidateDocumentType;
+          storage_path: string;
+        };
+        Update: Partial<Database["public"]["Tables"]["candidate_documents"]["Row"]>;
+        Relationships: [];
+      };
+      worker_experiences: {
+        Row: {
+          id: string;
+          worker_id: string;
+          job_title: string;
+          company_name: string;
+          city: string | null;
+          start_date: string;
+          end_date: string | null;
+          currently_working: boolean;
+          description: string | null;
+          reference_available: boolean;
+          created_at: string;
+        };
+        Insert: Partial<Database["public"]["Tables"]["worker_experiences"]["Row"]> & {
+          worker_id: string;
+          job_title: string;
+          company_name: string;
+          start_date: string;
+        };
+        Update: Partial<Database["public"]["Tables"]["worker_experiences"]["Row"]>;
+        Relationships: [];
+      };
+      worker_education: {
+        Row: {
+          id: string;
+          worker_id: string;
+          institution: string;
+          qualification: string;
+          field_of_study: string | null;
+          city: string | null;
+          start_year: number | null;
+          end_year: number | null;
+          description: string | null;
+          created_at: string;
+        };
+        Insert: Partial<Database["public"]["Tables"]["worker_education"]["Row"]> & {
+          worker_id: string;
+          institution: string;
+          qualification: string;
+        };
+        Update: Partial<Database["public"]["Tables"]["worker_education"]["Row"]>;
+        Relationships: [];
+      };
+      job_preferences: {
+        Row: {
+          worker_id: string;
+          employment_status: string | null;
+          actively_looking: boolean;
+          available_from: string | null;
+          preferred_cities: string[];
+          preferred_employment_types: EmploymentType[];
+          minimum_salary: number | null;
+          willing_to_relocate: boolean;
+          remote_allowed: boolean;
+          profile_visible_to_recruiters: boolean;
+          updated_at: string;
+        };
+        Insert: Partial<Database["public"]["Tables"]["job_preferences"]["Row"]> & { worker_id: string };
+        Update: Partial<Database["public"]["Tables"]["job_preferences"]["Row"]>;
+        Relationships: [];
+      };
+      job_invitations: {
+        Row: {
+          id: string;
+          job_post_id: string;
+          worker_id: string;
+          invited_by: string | null;
+          status: JobInvitationStatus;
+          message: string | null;
+          created_at: string;
+          responded_at: string | null;
+        };
+        Insert: Partial<Database["public"]["Tables"]["job_invitations"]["Row"]> & {
+          job_post_id: string;
+          worker_id: string;
+        };
+        Update: Partial<Database["public"]["Tables"]["job_invitations"]["Row"]>;
+        Relationships: [];
+      };
+      job_interviews: {
+        Row: {
+          id: string;
+          application_id: string;
+          scheduled_by: string | null;
+          interview_type: JobInterviewType;
+          scheduled_at: string;
+          duration_minutes: number;
+          location: string | null;
+          meeting_url: string | null;
+          status: JobInterviewStatus;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: Partial<Database["public"]["Tables"]["job_interviews"]["Row"]> & {
+          application_id: string;
+          interview_type: JobInterviewType;
+          scheduled_at: string;
+        };
+        Update: Partial<Database["public"]["Tables"]["job_interviews"]["Row"]>;
+        Relationships: [];
+      };
+      job_interview_notes: {
+        Row: {
+          interview_id: string;
+          notes: string;
+          updated_by: string | null;
+          updated_at: string;
+        };
+        Insert: Partial<Database["public"]["Tables"]["job_interview_notes"]["Row"]> & { interview_id: string };
+        Update: Partial<Database["public"]["Tables"]["job_interview_notes"]["Row"]>;
+        Relationships: [];
+      };
+      job_offers: {
+        Row: {
+          id: string;
+          application_id: string;
+          company_id: string;
+          salary: number;
+          currency: string;
+          employment_type: EmploymentType;
+          start_date: string | null;
+          message: string | null;
+          status: JobOfferStatus;
+          expires_at: string | null;
+          created_at: string;
+          responded_at: string | null;
+        };
+        Insert: Partial<Database["public"]["Tables"]["job_offers"]["Row"]> & {
+          application_id: string;
+          company_id: string;
+          salary: number;
+          employment_type: EmploymentType;
+        };
+        Update: Partial<Database["public"]["Tables"]["job_offers"]["Row"]>;
+        Relationships: [];
+      };
+      staffing_requests: {
+        Row: {
+          id: string;
+          company_id: string;
+          category_id: string | null;
+          created_by: string | null;
+          title: string;
+          description: string | null;
+          number_of_workers: number;
+          city: string | null;
+          district: string | null;
+          start_date: string | null;
+          end_date: string | null;
+          schedule_description: string | null;
+          budget_per_worker: number | null;
+          employment_mode: EmploymentType;
+          status: StaffingRequestStatus;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: Partial<Database["public"]["Tables"]["staffing_requests"]["Row"]> & {
+          company_id: string;
+          title: string;
+          number_of_workers: number;
+        };
+        Update: Partial<Database["public"]["Tables"]["staffing_requests"]["Row"]>;
+        Relationships: [];
+      };
+      staffing_candidates: {
+        Row: {
+          id: string;
+          staffing_request_id: string;
+          worker_id: string;
+          status: StaffingCandidateStatus;
+          proposed_at: string;
+          accepted_at: string | null;
+        };
+        Insert: Partial<Database["public"]["Tables"]["staffing_candidates"]["Row"]> & {
+          staffing_request_id: string;
+          worker_id: string;
+        };
+        Update: Partial<Database["public"]["Tables"]["staffing_candidates"]["Row"]>;
+        Relationships: [];
+      };
+      media_consents: {
+        Row: {
+          id: string;
+          worker_id: string;
+          related_type: string | null;
+          related_id: string | null;
+          usage_scope: string;
+          platforms: string[];
+          valid_from: string;
+          valid_until: string | null;
+          status: MediaConsentStatus;
+          consented_at: string;
+          withdrawn_at: string | null;
+        };
+        Insert: Partial<Database["public"]["Tables"]["media_consents"]["Row"]> & {
+          worker_id: string;
+          usage_scope: string;
+        };
+        Update: Partial<Database["public"]["Tables"]["media_consents"]["Row"]>;
+        Relationships: [];
+      };
+      job_reports: {
+        Row: {
+          id: string;
+          job_post_id: string;
+          reported_by: string | null;
+          reason: JobReportReason;
+          details: string | null;
+          status: JobReportStatus;
+          resolved_by: string | null;
+          resolution_notes: string | null;
+          created_at: string;
+          resolved_at: string | null;
+        };
+        Insert: Partial<Database["public"]["Tables"]["job_reports"]["Row"]> & {
+          job_post_id: string;
+          reason: JobReportReason;
+        };
+        Update: Partial<Database["public"]["Tables"]["job_reports"]["Row"]>;
+        Relationships: [];
+      };
+      company_favorite_candidates: {
+        Row: { company_id: string; worker_id: string; saved_by: string | null; created_at: string };
+        Insert: Partial<Database["public"]["Tables"]["company_favorite_candidates"]["Row"]> & {
+          company_id: string;
+          worker_id: string;
+        };
+        Update: Partial<Database["public"]["Tables"]["company_favorite_candidates"]["Row"]>;
+        Relationships: [];
+      };
+      job_alerts: {
+        Row: {
+          id: string;
+          profile_id: string;
+          job_title_keyword: string | null;
+          city: string | null;
+          employment_type: EmploymentType | null;
+          minimum_salary: number | null;
+          frequency: string;
+          created_at: string;
+        };
+        Insert: Partial<Database["public"]["Tables"]["job_alerts"]["Row"]> & { profile_id: string };
+        Update: Partial<Database["public"]["Tables"]["job_alerts"]["Row"]>;
+        Relationships: [];
+      };
     };
     Views: Record<string, never>;
     Functions: {
@@ -1544,6 +2097,292 @@ export interface Database {
         Args: { p_conversation_id: string; p_profile_id: string };
         Returns: boolean;
       };
+      is_company_member: {
+        Args: { p_company_id: string; p_roles?: CompanyMemberRole[] | null };
+        Returns: boolean;
+      };
+      create_company: {
+        Args: {
+          p_name: string;
+          p_slug: string;
+          p_description?: string | null;
+          p_industry?: string | null;
+          p_registration_number?: string | null;
+          p_city?: string | null;
+          p_district?: string | null;
+          p_address?: string | null;
+          p_phone?: string | null;
+          p_email?: string | null;
+          p_website?: string | null;
+          p_logo_path?: string | null;
+        };
+        Returns: string;
+      };
+      verify_company: {
+        Args: { p_company_id: string; p_status: CompanyVerificationStatus; p_note?: string | null };
+        Returns: undefined;
+      };
+      add_company_member: {
+        Args: { p_company_id: string; p_profile_id: string; p_role?: CompanyMemberRole };
+        Returns: undefined;
+      };
+      remove_company_member: {
+        Args: { p_company_id: string; p_profile_id: string };
+        Returns: undefined;
+      };
+      create_job_post: {
+        Args: {
+          p_company_id: string;
+          p_title: string;
+          p_description: string;
+          p_employment_type: EmploymentType;
+          p_workplace_type?: WorkplaceType;
+          p_responsibilities?: string | null;
+          p_category_id?: string | null;
+          p_city?: string | null;
+          p_district?: string | null;
+          p_latitude?: number | null;
+          p_longitude?: number | null;
+          p_salary_min?: number | null;
+          p_salary_max?: number | null;
+          p_salary_period?: SalaryPeriod;
+          p_currency?: string;
+          p_positions_available?: number;
+          p_experience_years_min?: number | null;
+          p_education_level?: string | null;
+          p_application_deadline?: string | null;
+          p_expected_start_date?: string | null;
+        };
+        Returns: string;
+      };
+      update_job_post_details: {
+        Args: {
+          p_job_post_id: string;
+          p_title?: string | null;
+          p_description?: string | null;
+          p_responsibilities?: string | null;
+          p_category_id?: string | null;
+          p_city?: string | null;
+          p_district?: string | null;
+          p_latitude?: number | null;
+          p_longitude?: number | null;
+          p_salary_min?: number | null;
+          p_salary_max?: number | null;
+          p_salary_period?: SalaryPeriod | null;
+          p_positions_available?: number | null;
+          p_experience_years_min?: number | null;
+          p_education_level?: string | null;
+          p_application_deadline?: string | null;
+          p_expected_start_date?: string | null;
+        };
+        Returns: undefined;
+      };
+      update_job_post_status: {
+        Args: { p_job_post_id: string; p_status: JobPostStatus };
+        Returns: undefined;
+      };
+      report_job_post: {
+        Args: { p_job_post_id: string; p_reason: JobReportReason; p_details?: string | null };
+        Returns: string;
+      };
+      resolve_job_report: {
+        Args: { p_report_id: string; p_status: JobReportStatus; p_resolution_notes?: string | null };
+        Returns: undefined;
+      };
+      set_job_post_skills: {
+        Args: { p_job_post_id: string; p_skills: unknown };
+        Returns: undefined;
+      };
+      set_job_application_questions: {
+        Args: { p_job_post_id: string; p_questions: unknown };
+        Returns: undefined;
+      };
+      start_job_application: {
+        Args: { p_job_post_id: string };
+        Returns: string;
+      };
+      save_application_draft: {
+        Args: {
+          p_application_id: string;
+          p_cover_message?: string | null;
+          p_salary_expectation?: number | null;
+          p_available_from?: string | null;
+        };
+        Returns: undefined;
+      };
+      submit_application_answers: {
+        Args: { p_application_id: string; p_answers: unknown };
+        Returns: undefined;
+      };
+      submit_job_application: {
+        Args: { p_application_id: string };
+        Returns: undefined;
+      };
+      withdraw_job_application: {
+        Args: { p_application_id: string };
+        Returns: undefined;
+      };
+      mark_application_viewed: {
+        Args: { p_application_id: string };
+        Returns: undefined;
+      };
+      update_application_status: {
+        Args: { p_application_id: string; p_status: JobApplicationStatus; p_note?: string | null };
+        Returns: undefined;
+      };
+      search_job_candidates: {
+        Args: {
+          p_category_id?: string | null;
+          p_skill_id?: string | null;
+          p_city?: string | null;
+          p_min_experience?: number | null;
+          p_certified_only?: boolean;
+          p_available_only?: boolean;
+          p_sort?: string;
+          p_limit?: number;
+          p_offset?: number;
+        };
+        Returns: {
+          worker_id: string;
+          profile_id: string;
+          first_name: string;
+          last_name: string;
+          professional_title: string | null;
+          city: string | null;
+          district: string | null;
+          years_experience: number | null;
+          presence_status: WorkerPresenceStatus;
+          primary_skill_name: string | null;
+          avg_rating: number | null;
+          review_count: number;
+          has_active_badge: boolean;
+          has_matching_certification: boolean;
+          matches_skill: boolean;
+          matches_city: boolean;
+          meets_experience: boolean;
+          actively_looking: boolean;
+          score: number;
+          total_count: number;
+        }[];
+      };
+      match_jobs_for_worker: {
+        Args: { p_worker_id?: string | null; p_limit?: number; p_offset?: number };
+        Returns: {
+          job_post_id: string;
+          title: string;
+          company_name: string;
+          city: string | null;
+          employment_type: EmploymentType;
+          salary_min: number | null;
+          salary_max: number | null;
+          matches_skill: boolean;
+          matches_city: boolean;
+          score: number;
+          total_count: number;
+        }[];
+      };
+      send_job_invitation: {
+        Args: { p_job_post_id: string; p_worker_id: string; p_message?: string | null };
+        Returns: string;
+      };
+      respond_to_job_invitation: {
+        Args: { p_invitation_id: string; p_accept: boolean };
+        Returns: string | null;
+      };
+      schedule_interview: {
+        Args: {
+          p_application_id: string;
+          p_interview_type: JobInterviewType;
+          p_scheduled_at: string;
+          p_duration_minutes?: number;
+          p_location?: string | null;
+          p_meeting_url?: string | null;
+        };
+        Returns: string;
+      };
+      respond_to_interview: {
+        Args: { p_interview_id: string; p_response: string };
+        Returns: undefined;
+      };
+      complete_interview: {
+        Args: { p_interview_id: string; p_notes_private?: string | null };
+        Returns: undefined;
+      };
+      add_interview_note: {
+        Args: { p_interview_id: string; p_notes: string };
+        Returns: undefined;
+      };
+      send_job_offer: {
+        Args: {
+          p_application_id: string;
+          p_salary: number;
+          p_employment_type: EmploymentType;
+          p_currency?: string;
+          p_start_date?: string | null;
+          p_message?: string | null;
+          p_expires_at?: string | null;
+        };
+        Returns: string;
+      };
+      respond_to_job_offer: {
+        Args: { p_offer_id: string; p_accept: boolean };
+        Returns: undefined;
+      };
+      create_staffing_request: {
+        Args: {
+          p_company_id: string;
+          p_title: string;
+          p_number_of_workers: number;
+          p_category_id?: string | null;
+          p_description?: string | null;
+          p_city?: string | null;
+          p_district?: string | null;
+          p_start_date?: string | null;
+          p_end_date?: string | null;
+          p_schedule_description?: string | null;
+          p_budget_per_worker?: number | null;
+          p_employment_mode?: EmploymentType;
+        };
+        Returns: string;
+      };
+      update_staffing_request_status: {
+        Args: { p_staffing_request_id: string; p_status: StaffingRequestStatus };
+        Returns: undefined;
+      };
+      propose_staffing_candidates: {
+        Args: { p_staffing_request_id: string; p_worker_ids: string[] };
+        Returns: undefined;
+      };
+      respond_to_staffing_candidacy: {
+        Args: { p_staffing_candidate_id: string; p_accept: boolean };
+        Returns: undefined;
+      };
+      is_staffing_candidate_of: {
+        Args: { p_staffing_request_id: string };
+        Returns: boolean;
+      };
+      staffing_request_company_id: {
+        Args: { p_staffing_request_id: string };
+        Returns: string;
+      };
+      record_media_consent: {
+        Args: {
+          p_usage_scope: string;
+          p_platforms?: string[];
+          p_related_type?: string | null;
+          p_related_id?: string | null;
+          p_valid_until?: string | null;
+        };
+        Returns: string;
+      };
+      withdraw_media_consent: {
+        Args: { p_consent_id: string };
+        Returns: undefined;
+      };
+      find_profile_id_by_email: {
+        Args: { p_email: string };
+        Returns: { id: string; first_name: string; last_name: string }[];
+      };
     };
     Enums: {
       user_role: UserRole;
@@ -1583,6 +2422,25 @@ export interface Database {
       physical_card_status: PhysicalCardStatus;
       uniform_order_status: UniformOrderStatus;
       location_share_status: LocationShareStatus;
+      employment_type: EmploymentType;
+      workplace_type: WorkplaceType;
+      salary_period: SalaryPeriod;
+      job_post_status: JobPostStatus;
+      company_verification_status: CompanyVerificationStatus;
+      company_member_role: CompanyMemberRole;
+      company_member_status: CompanyMemberStatus;
+      job_application_status: JobApplicationStatus;
+      job_application_question_type: JobApplicationQuestionType;
+      job_invitation_status: JobInvitationStatus;
+      job_interview_type: JobInterviewType;
+      job_interview_status: JobInterviewStatus;
+      job_offer_status: JobOfferStatus;
+      staffing_request_status: StaffingRequestStatus;
+      staffing_candidate_status: StaffingCandidateStatus;
+      media_consent_status: MediaConsentStatus;
+      job_report_reason: JobReportReason;
+      job_report_status: JobReportStatus;
+      candidate_document_type: CandidateDocumentType;
     };
     CompositeTypes: Record<string, never>;
   };

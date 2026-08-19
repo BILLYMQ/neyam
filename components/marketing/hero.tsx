@@ -138,15 +138,26 @@ export function Hero() {
                 J&apos;ai besoin d&apos;un professionnel
               </ButtonLink>
             </div>
-            <Link
-              href="#comment-ca-marche"
-              className="mt-5 inline-flex items-center gap-1.5 text-sm font-medium text-brand-200 hover:text-white"
-            >
-              Comment fonctionne NEYAM ?
-              <svg width="14" height="14" viewBox="0 0 20 20" fill="none" aria-hidden="true">
-                <path d="M4 10h12M11 5l5 5-5 5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-              </svg>
-            </Link>
+            <div className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-2">
+              <Link
+                href="#comment-ca-marche"
+                className="inline-flex items-center gap-1.5 text-sm font-medium text-brand-200 hover:text-white"
+              >
+                Comment fonctionne NEYAM ?
+                <svg width="14" height="14" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                  <path d="M4 10h12M11 5l5 5-5 5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+              </Link>
+              <Link
+                href="/emplois"
+                className="inline-flex items-center gap-1.5 text-sm font-medium text-accent-400 hover:text-accent-300"
+              >
+                Trouver un emploi
+                <svg width="14" height="14" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                  <path d="M4 10h12M11 5l5 5-5 5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+              </Link>
+            </div>
           </div>
 
           <div className="hidden gap-4 sm:grid sm:grid-cols-2 lg:grid">

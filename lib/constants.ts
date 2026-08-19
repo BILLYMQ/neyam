@@ -1,14 +1,26 @@
 import type {
   AccountStatus,
   BadgeStatus,
+  CandidateDocumentType,
   CertificationStatus,
+  CompanyMemberRole,
+  CompanyVerificationStatus,
   DeliveryMode,
   DisputeCategory,
   DisputePriority,
   DisputeStatus,
   EarningStatus,
+  EmploymentType,
   EnrollmentStatus,
   InvoiceStatus,
+  JobApplicationStatus,
+  JobInterviewStatus,
+  JobInterviewType,
+  JobInvitationStatus,
+  JobOfferStatus,
+  JobPostStatus,
+  JobReportReason,
+  JobReportStatus,
   MissionPaymentStatus,
   MissionStatus,
   PaymentMethod,
@@ -19,14 +31,18 @@ import type {
   QuestionType,
   QuoteStatus,
   RequestUrgency,
+  SalaryPeriod,
   ServiceRequestStatus,
   SkillLevel,
+  StaffingCandidateStatus,
+  StaffingRequestStatus,
   TrainingProgressStatus,
   UniformOrderStatus,
   WorkerDocumentStatus,
   WorkerDocumentType,
   WorkerPresenceStatus,
   WorkerVerificationStatus,
+  WorkplaceType,
 } from "@/types";
 
 export const APP_NAME = "NEYAM";
@@ -271,6 +287,149 @@ export const ELIGIBILITY_REASON_LABELS: Record<string, string> = {
   badge_already_active: "Un badge actif ou suspendu existe déjà pour ce professionnel.",
 };
 
+// ---------------------------------------------------------------------------
+// Phase 6.5 — NEYAM Emploi
+// ---------------------------------------------------------------------------
+
+export const EMPLOYMENT_TYPE_LABELS: Record<EmploymentType, string> = {
+  permanent: "CDI",
+  fixed_term: "CDD",
+  temporary: "Temporaire",
+  part_time: "Temps partiel",
+  internship: "Stage",
+  apprenticeship: "Apprentissage",
+  freelance: "Freelance",
+  daily: "Journalier",
+  seasonal: "Saisonnier",
+};
+
+export const WORKPLACE_TYPE_LABELS: Record<WorkplaceType, string> = {
+  onsite: "Sur site",
+  hybrid: "Hybride",
+  remote: "Télétravail",
+};
+
+export const SALARY_PERIOD_LABELS: Record<SalaryPeriod, string> = {
+  hourly: "/heure",
+  daily: "/jour",
+  weekly: "/semaine",
+  monthly: "/mois",
+  yearly: "/an",
+};
+
+export const JOB_POST_STATUS_LABELS: Record<JobPostStatus, string> = {
+  draft: "Brouillon",
+  pending_review: "En attente de validation",
+  published: "Publiée",
+  paused: "En pause",
+  closed: "Clôturée",
+  filled: "Pourvue",
+  rejected: "Refusée",
+  archived: "Archivée",
+};
+
+export const COMPANY_VERIFICATION_STATUS_LABELS: Record<CompanyVerificationStatus, string> = {
+  pending: "En attente de vérification",
+  verified: "Vérifiée",
+  rejected: "Refusée",
+  suspended: "Suspendue",
+};
+
+export const COMPANY_MEMBER_ROLE_LABELS: Record<CompanyMemberRole, string> = {
+  owner: "Propriétaire",
+  recruiter: "Recruteur",
+  manager: "Gestionnaire",
+  viewer: "Observateur",
+};
+
+export const JOB_APPLICATION_STATUS_LABELS: Record<JobApplicationStatus, string> = {
+  draft: "Brouillon",
+  submitted: "Envoyée",
+  under_review: "En cours d'examen",
+  shortlisted: "Présélectionné(e)",
+  interview: "Entretien",
+  finalist: "Finaliste",
+  offered: "Offre reçue",
+  hired: "Embauché(e)",
+  rejected: "Non retenue",
+  withdrawn: "Retirée",
+};
+
+export const JOB_INVITATION_STATUS_LABELS: Record<JobInvitationStatus, string> = {
+  pending: "En attente",
+  accepted: "Acceptée",
+  declined: "Refusée",
+  expired: "Expirée",
+};
+
+export const JOB_INTERVIEW_TYPE_LABELS: Record<JobInterviewType, string> = {
+  in_person: "En personne",
+  phone: "Téléphone",
+  video: "Visioconférence",
+};
+
+export const JOB_INTERVIEW_STATUS_LABELS: Record<JobInterviewStatus, string> = {
+  proposed: "Proposé",
+  confirmed: "Confirmé",
+  completed: "Terminé",
+  cancelled: "Annulé",
+  no_show: "Absence",
+  rescheduled: "Reprogrammé",
+};
+
+export const JOB_OFFER_STATUS_LABELS: Record<JobOfferStatus, string> = {
+  draft: "Brouillon",
+  sent: "Envoyée",
+  accepted: "Acceptée",
+  declined: "Refusée",
+  expired: "Expirée",
+  withdrawn: "Retirée",
+};
+
+export const STAFFING_REQUEST_STATUS_LABELS: Record<StaffingRequestStatus, string> = {
+  draft: "Brouillon",
+  submitted: "Envoyée",
+  reviewing: "En examen",
+  sourcing: "Recherche en cours",
+  shortlist_ready: "Présélection prête",
+  approved: "Approuvée",
+  staffed: "Équipe constituée",
+  completed: "Terminée",
+  cancelled: "Annulée",
+};
+
+export const STAFFING_CANDIDATE_STATUS_LABELS: Record<StaffingCandidateStatus, string> = {
+  proposed: "Proposé(e)",
+  accepted: "Accepté(e)",
+  declined: "Refusé(e)",
+  replaced: "Remplacé(e)",
+};
+
+export const JOB_REPORT_REASON_LABELS: Record<JobReportReason, string> = {
+  fraud: "Fraude",
+  misleading_salary: "Salaire trompeur",
+  abusive_content: "Contenu abusif",
+  discrimination: "Discrimination",
+  illegal_request: "Demande illégale",
+  fake_employer: "Faux employeur",
+  other: "Autre",
+};
+
+export const JOB_REPORT_STATUS_LABELS: Record<JobReportStatus, string> = {
+  open: "Ouvert",
+  reviewing: "En cours d'examen",
+  resolved: "Résolu",
+  dismissed: "Rejeté",
+};
+
+export const CANDIDATE_DOCUMENT_TYPE_LABELS: Record<CandidateDocumentType, string> = {
+  cv: "CV",
+  cover_letter: "Lettre de motivation",
+  diploma: "Diplôme",
+  certificate: "Certificat",
+  reference: "Référence",
+};
+
 export const WEEKDAY_LABELS = [
   "Dimanche",
   "Lundi",
@@ -327,6 +486,12 @@ export const NAV_ICON_PATHS = {
   network: "M17 8a3 3 0 11-6 0 3 3 0 016 0zM7 13a3 3 0 11-6 0 3 3 0 016 0zM12 22a9 9 0 00-9-9M12 22a9 9 0 019-9",
   invoices: "M6 3h9l5 5v13H6V3zM14 3v5h5M9 13h6M9 17h6",
   stats: "M4 20V10M12 20V4M20 20v-7",
+  jobs: "M9 7V5a2 2 0 012-2h2a2 2 0 012 2v2M4 7h16v12a2 2 0 01-2 2H6a2 2 0 01-2-2V7zM4 12h16",
+  company: "M4 21V6a1 1 0 011-1h6a1 1 0 011 1v15M14 21V10a1 1 0 011-1h4a1 1 0 011 1v11M8 9h.01M8 13h.01M8 17h.01",
+  interviews: "M15 10l5-3v10l-5-3M4 7h11a1 1 0 011 1v8a1 1 0 01-1 1H4a1 1 0 01-1-1V8a1 1 0 011-1z",
+  invitations: "M3 8l9 6 9-6M3 6h18a1 1 0 011 1v10a1 1 0 01-1 1H3a1 1 0 01-1-1V7a1 1 0 011-1z",
+  cv: "M6 3h9l5 5v13H6V3zM14 3v5h5M9 12a2 2 0 100-4 2 2 0 000 4zM6 18c.5-2.5 2.3-4 4-4s3.5 1.5 4 4",
+  placements: "M17 8a3 3 0 11-6 0 3 3 0 016 0zM7 13a3 3 0 11-6 0 3 3 0 016 0zM1 21a6 6 0 0112 0M11 21a6 6 0 0112 0",
 } as const;
 
 export type NavIconKey = keyof typeof NAV_ICON_PATHS;
@@ -372,6 +537,17 @@ export const WORKER_NAV_GROUPS: readonly NavGroup[] = [
     ],
   },
   {
+    group: "NEYAM Emploi",
+    items: [
+      { label: "Emplois", href: "/worker/emplois", enabled: true, icon: "jobs" },
+      { label: "Mes candidatures", href: "/worker/candidatures", enabled: true, icon: "documents" },
+      { label: "Invitations", href: "/worker/invitations", enabled: true, icon: "invitations" },
+      { label: "Entretiens", href: "/worker/entretiens", enabled: true, icon: "interviews" },
+      { label: "Mon CV", href: "/worker/cv", enabled: true, icon: "cv" },
+      { label: "Préférences emploi", href: "/worker/preferences-emploi", enabled: true, icon: "settings" },
+    ],
+  },
+  {
     group: "Finance",
     items: [{ label: "Revenus", href: "/worker/revenus", enabled: true, icon: "revenue" }],
   },
@@ -383,6 +559,28 @@ export const WORKER_NAV_GROUPS: readonly NavGroup[] = [
       { label: "Notifications", href: "/worker/notifications", enabled: true, icon: "notifications" },
       { label: "Paramètres", href: "/worker/parametres", enabled: true, icon: "settings" },
       { label: "Assistance", href: "/worker/assistance", enabled: false, icon: "assistance" },
+    ],
+  },
+] as const;
+
+export const COMPANY_NAV_GROUPS: readonly NavGroup[] = [
+  {
+    group: "Activité",
+    items: [
+      { label: "Tableau de bord", href: "/entreprise", enabled: true, icon: "dashboard" },
+      { label: "Offres", href: "/entreprise/offres", enabled: true, icon: "jobs" },
+      { label: "Candidatures", href: "/entreprise/candidatures", enabled: true, icon: "documents" },
+      { label: "Candidats", href: "/entreprise/candidats", enabled: true, icon: "search" },
+      { label: "Entretiens", href: "/entreprise/entretiens", enabled: true, icon: "interviews" },
+      { label: "Placements", href: "/entreprise/placements", enabled: true, icon: "placements" },
+      { label: "Messages", href: "/entreprise/messages", enabled: true, icon: "messages" },
+    ],
+  },
+  {
+    group: "Gestion",
+    items: [
+      { label: "Notifications", href: "/entreprise/notifications", enabled: true, icon: "notifications" },
+      { label: "Paramètres", href: "/entreprise/parametres", enabled: true, icon: "settings" },
     ],
   },
 ] as const;
@@ -443,6 +641,16 @@ export const ADMIN_NAV_GROUPS: readonly NavGroup[] = [
       { label: "Certifications", href: "/admin/certifications", enabled: true, icon: "certifications" },
       { label: "Badges", href: "/admin/badges", enabled: true, icon: "badge" },
       { label: "Tenues", href: "/admin/tenues", enabled: true, icon: "uniforms" },
+    ],
+  },
+  {
+    group: "NEYAM Emploi",
+    items: [
+      { label: "Entreprises", href: "/admin/entreprises", enabled: true, icon: "company" },
+      { label: "Offres d'emploi", href: "/admin/offres-emploi", enabled: true, icon: "jobs" },
+      { label: "Candidatures", href: "/admin/candidatures-emploi", enabled: true, icon: "documents" },
+      { label: "Placements", href: "/admin/placements", enabled: true, icon: "placements" },
+      { label: "Signalements", href: "/admin/signalements-emploi", enabled: true, icon: "disputes" },
     ],
   },
   {

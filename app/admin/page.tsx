@@ -24,6 +24,10 @@ export default async function AdminDashboardPage() {
     { count: activeCertificationsCount },
     { count: openDisputesCount },
     { count: activeTrainingsCount },
+    { count: pendingCompaniesCount },
+    { count: publishedJobsCount },
+    { count: newApplicationsCount },
+    { count: openJobReportsCount },
     { data: paidMissions },
     { data: recentLogs },
   ] = await Promise.all([
@@ -62,6 +66,10 @@ export default async function AdminDashboardPage() {
       .from("training_enrollments")
       .select("id", { count: "exact", head: true })
       .in("status", ["enrolled", "in_progress"]),
+    supabase.from("companies").select("id", { count: "exact", head: true }).eq("verification_status", "pending"),
+    supabase.from("job_posts").select("id", { count: "exact", head: true }).eq("status", "published"),
+    supabase.from("job_applications").select("id", { count: "exact", head: true }).eq("status", "submitted"),
+    supabase.from("job_reports").select("id", { count: "exact", head: true }).in("status", ["open", "reviewing"]),
     supabase.from("missions").select("neya_fee").eq("payment_status", "paid"),
     supabase
       .from("audit_logs")
@@ -87,6 +95,10 @@ export default async function AdminDashboardPage() {
     { label: "Badges actifs", value: activeBadgesCount ?? 0, href: "/admin/badges" },
     { label: "Certifications actives", value: activeCertificationsCount ?? 0, href: "/admin/certifications" },
     { label: "Formations en cours", value: activeTrainingsCount ?? 0, href: "/admin/formations" },
+    { label: "Entreprises à vérifier", value: pendingCompaniesCount ?? 0, href: "/admin/entreprises" },
+    { label: "Offres publiées", value: publishedJobsCount ?? 0, href: "/admin/offres-emploi" },
+    { label: "Nouvelles candidatures", value: newApplicationsCount ?? 0, href: "/admin/candidatures-emploi" },
+    { label: "Signalements emploi ouverts", value: openJobReportsCount ?? 0, href: "/admin/signalements-emploi" },
   ];
 
   return (
